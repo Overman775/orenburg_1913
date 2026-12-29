@@ -5,17 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content="#102d2a" />
-    <link rel="preload" as="image" type="image/webp" media="(aspect-ratio > 4/5)" href="/street-view110.webp" fetchpriority="high" />
-    <link rel="preload" as="image" type="image/webp" media="(aspect-ratio <= 4/5)" href="/street-tall110.webp" fetchpriority="high" />
-    <link rel="stylesheet" href="/src/style.css" />
-    <link rel="stylesheet" href="/src/print-shop.css" />
-    <link rel="stylesheet" href="/src/album.css" />
-    <link rel="stylesheet" href="/src/guide.css" />
-    <link rel="stylesheet" href="/src/excursion.css" />
-    <link rel="stylesheet" href="/src/clock.css" />
-    <link rel="icon" href="/sign.svg" />
+    <link rel="preload" as="image" type="image/webp" media="(aspect-ratio > 4/5)" href="./street-view110.webp" fetchpriority="high" />
+    <link rel="preload" as="image" type="image/webp" media="(aspect-ratio <= 4/5)" href="./street-tall110.webp" fetchpriority="high" />
+    <link rel="icon" href="./sign.svg" />
     <meta name="description" content="Прогуляйтесь по Николаевской улице Оренбурга летом 1913 года или выберите шестиминутную экскурсию по 11 местам." />
     <title>Оренбург, 1913</title>
+    <script type="module" crossorigin src="./assets/index-FhI4I2jI.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/three-gpu-C01KXStG.js">
+    <link rel="modulepreload" crossorigin href="./assets/three-owk5e3dB.js">
+    <link rel="stylesheet" crossorigin href="./assets/index-eA_cYF5x.css">
   </head>
   <body>
     <svg class="symbols" aria-hidden="true" width="0" height="0" xmlns="http://www.w3.org/2000/svg">
@@ -95,15 +93,15 @@
       </header>
       <section id="welcome" aria-label="Оренбург, 1913 год">
         <picture class="street-view" aria-hidden="true">
-          <source media="(aspect-ratio <= 4/5)" srcset="/street-tall110.webp" />
-          <img alt="" src="/street-view110.webp" fetchpriority="high" />
+          <source media="(aspect-ratio <= 4/5)" srcset="street-tall110.webp" />
+          <img alt="" src="./street-view110.webp" fetchpriority="high" />
         </picture>
         <header class="cover-heading">
           <div class="year"><svg class="icon flourish" aria-hidden="true" viewBox="0 0 130 24"><use href="#i-flourish"/></svg><span>1913</span><svg class="icon flourish" aria-hidden="true" viewBox="0 0 130 24"><use href="#i-flourish"/></svg></div>
           <h1>
             <svg viewBox="-2 -4 696 119" role="img" aria-label="Оренбургъ">
-              <use href="/orenburg-letters.svg#type" x="1.9" y="3.3" fill="#c3a166" stroke="#a07d40" stroke-width="1.5"/>
-              <use href="/orenburg-letters.svg#type" fill="currentColor" stroke="currentColor" stroke-width="1.7"/>
+              <use href="./orenburg-letters.svg#type" x="1.9" y="3.3" fill="#c3a166" stroke="#a07d40" stroke-width="1.5"/>
+              <use href="./orenburg-letters.svg#type" fill="currentColor" stroke="currentColor" stroke-width="1.7"/>
             </svg>
           </h1>
           <p class="location">Николаевская улица</p>
@@ -350,6 +348,5 @@
       </div>
       <p id="announcement" class="sr-only" role="status" aria-live="polite"></p>
     </main>
-    <script type="module" src="/src/main.js"></script>
   </body>
 </html>
