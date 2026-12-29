@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1 -2 696 119">
+  <title>Оренбургъ</title>
+  <defs>
+    <linearGradient id="leaf" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop stop-color="#ffefbd"/><stop offset=".41" stop-color="#ffefc4"/>
+      <stop offset=".5" stop-color="#efd59b"/><stop offset="1" stop-color="#e9bc6f"/>
+    </linearGradient>
+    <g id="type" fill-rule="evenodd" stroke-linejoin="round">
+    <path transform="translate(0)" d="M38 3C13 3 3 23 3 53C3 83 14 103 38 103C63 103 74 83 74 53C74 23 63 3 38 3ZM38 10C48 10 51 24 51 53C51 81 48 96 38 96C28 96 26 81 26 53C26 24 28 10 38 10Z"/>
+    <path transform="translate(77)" d="M2 5H40C62 5 72 16 72 33C72 51 60 61 40 61H33V94L44 96V101H2V96L11 94V12L2 10ZM33 12V54H38C47 54 50 48 50 33C50 19 47 12 38 12Z"/>
+    <path transform="translate(151)" d="M2 5H65L67 35H62Q58 12 41 12H33V48H35Q48 48 49 31H54V73H49Q47 55 35 55H33V94H41Q59 94 63 68H69L66 101H2V96L11 94V12L2 10Z"/>
+    <path transform="translate(222)" d="M2 5H39V10L33 12V47H51V12L45 10V5H82V10L73 12V94L82 96V101H45V96L51 94V54H33V94L39 96V101H2V96L11 94V12L2 10Z"/>
+    <path transform="translate(307)" d="M2 5H65L67 36H62Q57 12 42 12H33V45H40C63 45 73 55 73 72C73 91 61 101 40 101H2V96L11 94V12L2 10ZM33 52V94H39C47 94 50 87 50 72C50 58 47 52 38 52Z"/>
+    <path transform="translate(383)" d="M0 5H40V10L32 12L48 57L62 19Q64 11 53 10V5H80V10Q73 12 70 20L46 82C41 96 36 103 23 103Q5 103 5 88C5 74 25 73 25 87Q25 94 19 96Q31 100 36 83L8 12L0 10Z"/>
+    <path transform="translate(463)" d="M2 5H40C62 5 72 16 72 33C72 51 60 61 40 61H33V94L44 96V101H2V96L11 94V12L2 10ZM33 12V54H38C47 54 50 48 50 33C50 19 47 12 38 12Z"/>
+    <path transform="translate(537)" d="M2 5H64L66 38H61Q56 12 41 12H33V94L45 96V101H2V96L11 94V12L2 10Z"/>
+    <path transform="translate(605)" d="M2 5H49V10L41 12V45H49C70 45 81 56 81 72C81 90 69 101 47 101H10V96L19 94V12Q9 12 5 36H0ZM41 52V94H47C55 94 58 87 58 72C58 58 55 52 46 52Z"/>
+    </g>
+  </defs>
+  <use href="#type" x="4" y="7" stroke="#031a1b" stroke-width="3" fill="#031a1b"/>
+  <use href="#type" x="2.5" y="4.5" stroke="#c78d43" stroke-width="1.1" fill="#956032"/>
+  <use href="#type" stroke="#131d1a" stroke-width="4"/>
+  <use href="#type" stroke="#ffe4a6" stroke-width="1.1" fill="url(#leaf)"/>
+  <path fill="none" stroke="#895627" stroke-width="1.25" opacity=".6" d="M34 7C12 18 15 85 31 97M92 15V92M166 15V92M237 15V92M277 15V92M322 15V92M397 14L421 81M478 15V92M552 15V92M628 15V92"/>
+</svg>
