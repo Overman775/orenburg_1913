@@ -1,0 +1,38 @@
+{
+  "walnut": {
+    "key": "Walnut",
+    "width": 0.554,
+    "height": 1.58,
+    "rough": 0.446,
+    "heightRange": 0.0012,
+    "kx": 1.80278,
+    "ky": 6.19715
+  },
+  "paint": {
+    "key": "Pine",
+    "width": 0.568,
+    "height": 1.445,
+    "rough": 0.507,
+    "heightRange": 0.0017,
+    "kx": 1.23875,
+    "ky": 4.19272
+  },
+  "oak": {
+    "key": "Oak",
+    "width": 0.679,
+    "height": 1.67,
+    "rough": 0.674,
+    "heightRange": 0.0024,
+    "kx": 0.76081,
+    "ky": 3.20071
+  },
+  "lime": {
+    "key": "Lime",
+    "width": 2.48,
+    "height": 2.48,
+    "rough": 0.812,
+    "heightRange": 0.0036,
+    "kx": 3.55812,
+    "ky": 1.97711
+  }
+}

@@ -1,0 +1,134 @@
+/* A single permanent rail for keyboard and pointer controls. */
+#walk-bar {
+  position:absolute;bottom:max(18px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
+  display:flex;align-items:stretch;gap:10px;white-space:nowrap;pointer-events:none;
+}
+#walk-bar #statusbar {position:static;display:flex;align-items:stretch;pointer-events:none;}
+#walk-bar #hud-switch {position:static;transform:none;pointer-events:auto;min-height:45px;}
+#walk-bar #navigation-hint {
+  display:flex;animation:none;gap:1.12rem;padding:.64rem 1.28rem;
+  font:1rem/1.22 var(--display);color:#fff4d7;pointer-events:none;
+}
+#walk-bar #navigation-hint>span {display:inline-block;}
+#walk-bar #navigation-hint kbd {display:inline-block;vertical-align:1px;margin-right:.18em;}
+#walk-bar #navigation-hint .hint-pearl {display:inline-block;}
+.viewer:not([data-mode=walk]) #walk-bar,.viewer.clean #walk-bar,
+.viewer.hud-off #walk-bar #statusbar,.viewer:is(.clean,.hud-off) #street-map,
+.viewer:not([data-mode=walk]) #street-map {display:none!important;}
+.viewer.hud-off[data-locked=true] #walk-bar #hud-switch {pointer-events:none;}
+#walk-bar #hud-switch:hover {background:linear-gradient(#386052,#183a33);}
+
+/* Warm the miniature, the keyboard rail and the painted menu in their own
+   layer under the cover. During this pass the controls are inert. */
+#viewer.preparing-walk #welcome {z-index:10;will-change:opacity;}
+#viewer.preparing-walk :is(.toolbar,#walk-bar,#statusbar) {display:flex!important;}
+#viewer.preparing-walk #hud-switch {display:inline-flex;}
+#viewer.preparing-walk #street-map {display:grid!important;}
+
+/* The paper plan is independent of the optical pass on the 3D scene. */
+#street-map {
+  position:absolute;top:calc(var(--drawer-top,85px) + 3px);right:var(--inset);
+  border:1px solid var(--paper);padding:6px 6px 4px;
+  display:grid;gap:0;background:var(--enamel);box-shadow:var(--edging);
+  width:clamp(231px,19.1vw,345px);border-radius:4px;cursor:zoom-in;
+  color:var(--paper);font:.93rem/1.18 var(--display);touch-action:manipulation;
+}
+#street-map:hover {border-color:#fff8d1;filter:brightness(1.075);}
+#street-map>span {min-width:0;}
+.chart-paper,.plan-drawing {display:block;width:100%;}
+.chart-paper {overflow:hidden;background:#f2deb3;border:1px solid #f4d08b;}
+.chart-key {display:flex;align-items:center;gap:6px;justify-content:space-between;padding:.26rem .44rem .19rem;}
+#plan-note {overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
+.chart-key .icon {width:15px;height:15px;stroke-width:1.85;}
+.plan-drawing .pin {fill:#833a26;}
+.plan-drawing .bezel {stroke:#fff0be;stroke-width:1.18;}
+.plan-drawing .pin.current .bezel,.plan-drawing .pin.marked .bezel {
+  stroke:#fff8cc;fill:#126658;stroke-width:1.6;
+}
+.plan-drawing .pin.marked .bezel {stroke:#ffd766;fill:#154a40;}
+#street-map .pin:is(.marked,.current) .bezel {r:7px;filter:drop-shadow(0 0 1px #374324);}
+#street-map .pin.marked .bezel {r:8.4px;}
+.plan-drawing .traveller {filter:drop-shadow(0 .9px .85px #211c1094);pointer-events:none;}
+#large-plan {
+  width:min(51rem,calc(100vw - 2 * var(--inset)));max-height:calc(100dvh - 2 * var(--inset));
+  padding:.94rem 1.23rem .97rem;margin:auto;overflow-y:auto;overscroll-behavior:contain;
+  border:1px solid #f3d68d;border-radius:5px;box-shadow:var(--edging),0 18px 94px #11161188;
+  background:var(--enamel);color:var(--paper);font:1rem/1.25 var(--display);
+  scrollbar-color:#ba9d60 #102b27;scrollbar-width:thin;
+}
+#large-plan::backdrop {background:#0f1b19a3;}
+#large-plan header,.plan-end {display:flex;align-items:center;justify-content:space-between;gap:10px;}
+#large-plan header {margin-bottom:.8rem;}
+#large-plan header p {letter-spacing:.13em;text-transform:uppercase;font-size:.75rem;}
+#plan-title {font:normal 1.72rem/1.14 var(--display);color:var(--text);}
+#plan-close {width:42px;padding:.35rem;}
+#large-plan .pin {cursor:pointer;}
+#large-plan .pin text {fill:#fff6da;text-anchor:middle;font-weight:bold;font-size:6.65px;}
+.plan-caption {padding:.8rem .1rem .68rem;color:var(--text);font-style:italic;}
+#plan-key {display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(6,minmax(38px,auto));column-gap:1.2rem;}
+#plan-key button {
+  justify-content:start;gap:.54rem;border-radius:0;min-width:0;min-height:38px;
+  background:none;border:0;border-top:1px solid #e4c0774a;text-align:left;padding:.32rem .22rem;
+}
+#plan-key button:is(:hover,.current,[aria-pressed=true]) {color:white;background:#e2bc7926;}
+#plan-key b {display:grid;place-items:center;border:1px solid var(--brass);width:22px;height:22px;
+  flex:none;font-size:.87rem;border-radius:50%;color:var(--paper);}
+#plan-key button[aria-pressed=true] b {background:var(--paper);color:var(--ink);}
+#plan-key small {margin-left:auto;color:var(--muted);white-space:nowrap;font: .8rem "Segoe UI",sans-serif;}
+.plan-end {border-top:1px solid #efcd88a8;margin-top:.62rem;padding-top:.64rem;}
+.plan-end kbd {border:1px solid #c9b788;padding:0 4px;border-radius:2px;}
+#plan-clear {min-height:36px;font-size:.94rem;white-space:nowrap;}
+#plan-clear:disabled {opacity:.55;}
+#large-plan[open] ~ #walk-bar {visibility:hidden;}
+@media (pointer:fine) {
+  #place-card {bottom:80px;}
+  .viewer:has(.drawer:not([hidden]),#look-panel:not([hidden])) #walk-bar {z-index:1;}
+  .viewer[data-mode=walk]:not(.hud-off) :is(.drawer,#look-panel) {max-height:calc(100dvh - var(--drawer-top,85px) - 82px);}
+}
+@media(max-width:1040px) {
+  #street-map {width:219px;font-size:.86rem;}
+  #walk-bar #navigation-hint {gap:.7rem;font-size:.93rem;padding:.58rem .9rem;}
+  #walk-bar #hud-switch {padding-inline:.83rem;font-size:.94rem;}
+}
+@media(max-width:839px) {
+  #walk-bar #navigation-hint>span:nth-child(2),#walk-bar #navigation-hint>span:nth-child(4)>span {display:none;}
+  #walk-bar #navigation-hint {gap:.68rem;}
+  #walk-bar #hud-switch {font-size:.9rem;}
+}
+@media(max-width:710px) {
+  #street-map {width:195px;}
+  #walk-bar #navigation-hint>span:last-child,#walk-bar #hud-switch kbd {display:none;}
+  #plan-key {grid-template-columns:1fr;grid-auto-flow:row;grid-template-rows:auto;}
+  #large-plan {padding:.84rem;}
+  #plan-title {font-size:1.36rem;}
+  #plan-key button {min-height:44px;}
+  .plan-end {font-size:.9rem;}
+}
+@media(max-width:540px) {
+  #walk-bar {gap:7px;}
+  #walk-bar #navigation-hint {gap:.5rem;padding:.5rem .66rem;}
+  #walk-bar #hud-switch span,#walk-bar #hud-switch::after {display:none;}
+  #walk-bar #navigation-hint>span:nth-child(3)>span {display:none;}
+}
+@media(max-width:370px) {
+  #walk-bar #navigation-hint>span:nth-child(3),#walk-bar #navigation-hint .hint-pearl {display:none;}
+}
+@media(pointer:coarse){
+  #walk-bar #statusbar {display:none;}
+  #street-map {width:clamp(183px,25vw,246px);font-size:.82rem;}
+  #street-map .chart-key {padding:.16rem .26rem .1rem;}
+  #street-map .chart-key .icon {width:12px;height:12px;}
+  #large-plan .plan-end span {font-size:0;}
+  #large-plan .plan-end span::before {content:"Коснитесь метки на фасаде, чтобы прочитать историю.";font-size:.92rem;}
+  #large-plan kbd {display:none;}
+}
+@media(pointer:coarse) and (max-height:540px){
+  .viewer.reading #walk-bar {top:12px;left:12px;bottom:auto;transform:none;}
+}
+@media(max-height:552px){
+  #street-map {width:158px;}
+  #street-map .chart-key {display:none;}
+  #walk-bar {bottom:10px;}
+  #walk-bar #hud-switch {min-height:39px;}
+}
+@media print {#walk-bar,#street-map,#large-plan {display:none!important;}}

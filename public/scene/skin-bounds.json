@@ -1,0 +1,5 @@
+{
+  "Cast_Equipage": { "anchor": "Cast_Equipage.Path", "center": [0, 0, 0], "radius": 4.6 },
+  "Cast_Driver": { "anchor": "Cast_Equipage.Path", "center": [0, 0, 0], "radius": 3.45 },
+  "Cast_Visitor": { "anchor": "Cast_Equipage.Path", "center": [0, 0, 0], "radius": 4.25 }
+}

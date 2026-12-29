@@ -1,0 +1,21 @@
+{
+  "startSeconds": 0,
+  "walkStart": 150,
+  "walkCameras": { "Clock": 131.18 },
+  "stopStarts": {
+    "K05_N": 0,
+    "Palata_N": 25,
+    "Church_N": 88,
+    "Arches_N": 142,
+    "K06_N": 190
+  },
+  "cameraStarts": {
+    "Clock": 104,
+    "Hotel": 210
+  },
+  "routeStarts": {
+    "cross": { "forward": 0, "reverse": 190 },
+    "west": { "forward": 0, "reverse": 190 },
+    "east": { "forward": 0, "reverse": 190 }
+  }
+}

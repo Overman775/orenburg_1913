@@ -1,0 +1,612 @@
+{
+  "schema": 1,
+  "axes": "b01-stz-equirect",
+  "probes": [
+    {
+      "id": "Arcade",
+      "file": "./scene/reflections/Arcade.hdr",
+      "stz": [
+        184.584,
+        12.672,
+        2.229
+      ],
+      "facadeT": -10.6,
+      "facadeTop": 15,
+      "radiusS": 9,
+      "radiusT": 3.4,
+      "maxHeight": 5.7,
+      "passports": [
+        "B01-H05"
+      ],
+      "gain": 0.9,
+      "tuned": {
+        "gain": 1.25,
+        "reflectanceGain": 2.35,
+        "haze": 0.004,
+        "absorption": 0.025
+      }
+    },
+    {
+      "id": "Clock",
+      "file": "./scene/reflections/Clock.hdr",
+      "stz": [
+        140.116,
+        12.09,
+        2.146
+      ],
+      "facadeT": -10.6,
+      "facadeTop": 15,
+      "radiusS": 8,
+      "radiusT": 3.6,
+      "maxHeight": 5.8,
+      "passports": [
+        "B01-H04"
+      ],
+      "gain": 0.88,
+      "tuned": {
+        "gain": 1.12,
+        "reflectanceGain": 1.9,
+        "haze": 0.004,
+        "absorption": 0.06
+      },
+      "alternate": "Counter",
+      "splitS": 138.52
+    },
+    {
+      "id": "Pharmacy",
+      "file": "./scene/reflections/Pharmacy.hdr",
+      "stz": [
+        250.161,
+        -9.978,
+        2.38
+      ],
+      "facadeT": 12.7,
+      "facadeTop": 13,
+      "radiusS": 13,
+      "radiusT": 4.2,
+      "maxHeight": 7,
+      "passports": [
+        "B07-H01"
+      ],
+      "gain": 0.88,
+      "tuned": {
+        "gain": 0.5,
+        "haze": 0.002,
+        "absorption": 0.08
+      }
+    },
+    {
+      "id": "Kiosk",
+      "file": "./scene/reflections/Kiosk.hdr",
+      "stz": [
+        220.027,
+        -10.143,
+        2.103
+      ],
+      "facadeT": 13.1,
+      "facadeTop": 11,
+      "radiusS": 6,
+      "radiusT": 4,
+      "maxHeight": 3.5,
+      "nodes": [
+        "GD_Kiosk"
+      ],
+      "gain": 0.64,
+      "tuned": {
+        "gain": 0.47,
+        "reflectanceGain": 1.15,
+        "haze": 0.004,
+        "absorption": 0.12
+      }
+    },
+    {
+      "stz": [
+        153.484,
+        12.819,
+        1.981
+      ],
+      "radiusT": 3.8,
+      "maxHeight": 4.8,
+      "id": "Strings",
+      "gain": 0.9,
+      "facadeT": -12.9,
+      "nodes": [
+        "B01_H05_Shop_05",
+        "B01_H05_Shop_06"
+      ],
+      "file": "./scene/reflections/Strings.hdr",
+      "facadeTop": 15,
+      "tuned": {
+        "haze": 0.004,
+        "gain": 1.12,
+        "absorption": 0.035,
+        "reflectanceGain": 1.65
+      },
+      "radiusS": 5
+    },
+    {
+      "stz": [
+        256.12,
+        -9.721,
+        2.14
+      ],
+      "radiusT": 4,
+      "maxHeight": 7,
+      "id": "Phials",
+      "gain": 0.78,
+      "facadeT": 12.7,
+      "nodes": [
+        "Apteka_Street_00",
+        "Apteka_Street_01",
+        "Apteka_Street_02"
+      ],
+      "file": "./scene/reflections/Phials.hdr",
+      "facadeTop": 13,
+      "tuned": {
+        "haze": 0.004,
+        "gain": 0.65,
+        "absorption": 0.065,
+        "reflectanceGain": 1.08
+      },
+      "radiusS": 7
+    },
+    {
+      "stz": [
+        169.91,
+        -12.696,
+        2.064
+      ],
+      "radiusT": 3.8,
+      "maxHeight": 4.8,
+      "id": "Goods",
+      "gain": 0.9,
+      "facadeT": 13.9,
+      "nodes": [
+        "GD_S2_L09",
+        "GD_S2_L10"
+      ],
+      "file": "./scene/reflections/Goods.hdr",
+      "facadeTop": 13,
+      "tuned": {
+        "haze": 0.004,
+        "gain": 1,
+        "absorption": 0.045,
+        "reflectanceGain": 1.4
+      },
+      "radiusS": 6
+    },
+    {
+      "stz": [
+        136.952,
+        13.328,
+        2.045
+      ],
+      "radiusT": 3.6,
+      "maxHeight": 5.8,
+      "id": "Counter",
+      "gain": 0.88,
+      "facadeT": -10.6,
+      "nodes": [
+        "Timashev_3"
+      ],
+      "file": "./scene/reflections/Counter.hdr",
+      "facadeTop": 15,
+      "tuned": {
+        "haze": 0.004,
+        "gain": 1.04,
+        "absorption": 0.04,
+        "reflectanceGain": 1.65
+      },
+      "radiusS": 4
+    },
+    {
+      "id": "Pottery",
+      "file": "./scene/reflections/Pottery.hdr",
+      "stz": [
+        22.38,
+        -11.564,
+        2.135
+      ],
+      "radiusS": 12,
+      "facadeT": 15,
+      "radiusT": 4.5,
+      "facadeTop": 14,
+      "maxHeight": 5.5,
+      "nodes": [
+        "GD_S0_L01",
+        "GD_S0_L02",
+        "GD_S0_L03",
+        "GD_S0_L04",
+        "GD_S0_L05",
+        "GD_S0_L06"
+      ],
+      "tuned": {
+        "gain": 0.93,
+        "reflectanceGain": 1.4,
+        "haze": 0.004,
+        "absorption": 0.045
+      }
+    },
+    {
+      "id": "Tea",
+      "file": "./scene/reflections/Tea.hdr",
+      "stz": [
+        36.31,
+        -11.431,
+        2.152
+      ],
+      "radiusS": 13,
+      "facadeT": 14,
+      "radiusT": 4.5,
+      "facadeTop": 14,
+      "maxHeight": 5.5,
+      "nodes": [
+        "GD_S0_L04",
+        "GD_S0_L05",
+        "GD_S0_L06",
+        "GD_S0_L07",
+        "GD_S0_L08",
+        "GD_S0_L09",
+        "GD_S0_L10"
+      ],
+      "tuned": {
+        "gain": 0.94,
+        "reflectanceGain": 1.4,
+        "haze": 0.004,
+        "absorption": 0.045
+      }
+    },
+    {
+      "id": "Hats",
+      "file": "./scene/reflections/Hats.hdr",
+      "stz": [
+        66.79,
+        -12.181,
+        2.167
+      ],
+      "radiusS": 14,
+      "facadeT": 12.2,
+      "radiusT": 4.5,
+      "facadeTop": 14,
+      "maxHeight": 5.5,
+      "nodes": [
+        "GD_S1_L01",
+        "GD_S1_L02",
+        "GD_S1_L03",
+        "GD_S1_L04",
+        "GD_S1_L06",
+        "GD_S1_L07",
+        "GD_S1_L08"
+      ],
+      "tuned": {
+        "gain": 0.95,
+        "reflectanceGain": 1.4,
+        "haze": 0.004,
+        "absorption": 0.045
+      }
+    },
+    {
+      "id": "Crockery",
+      "file": "./scene/reflections/Crockery.hdr",
+      "stz": [
+        86.77,
+        -12.13,
+        2.374
+      ],
+      "radiusS": 14,
+      "facadeT": 12.2,
+      "radiusT": 4.5,
+      "facadeTop": 14,
+      "maxHeight": 5.5,
+      "nodes": [
+        "GD_S1_L07",
+        "GD_S1_L08",
+        "GD_S1_L09",
+        "GD_S1_L10",
+        "GD_S1_L12"
+      ],
+      "tuned": {
+        "gain": 0.94,
+        "reflectanceGain": 1.4,
+        "haze": 0.004,
+        "absorption": 0.045
+      }
+    },
+    {
+      "id": "Novelties",
+      "file": "./scene/reflections/Novelties.hdr",
+      "stz": [
+        138.02,
+        -12.62,
+        2.064
+      ],
+      "radiusS": 10,
+      "facadeT": 14,
+      "radiusT": 4.5,
+      "facadeTop": 14,
+      "maxHeight": 5.5,
+      "nodes": [
+        "GD_S2_L01",
+        "GD_S2_L02",
+        "GD_S2_L03",
+        "GD_S2_L04"
+      ],
+      "tuned": {
+        "gain": 0.94,
+        "reflectanceGain": 1.45,
+        "haze": 0.004,
+        "absorption": 0.045
+      }
+    },
+    {
+      "id": "Soap",
+      "file": "./scene/reflections/Soap.hdr",
+      "stz": [
+        149.36,
+        -12.617,
+        2.21
+      ],
+      "radiusS": 11,
+      "facadeT": 13.9,
+      "radiusT": 4.5,
+      "facadeTop": 14,
+      "maxHeight": 5.5,
+      "nodes": [
+        "GD_S2_L02",
+        "GD_S2_L03",
+        "GD_S2_L04",
+        "GD_S2_L05",
+        "GD_S2_L06",
+        "GD_S2_L07"
+      ],
+      "tuned": {
+        "gain": 0.94,
+        "reflectanceGain": 1.4,
+        "haze": 0.004,
+        "absorption": 0.045
+      }
+    },
+    {
+      "id": "Letters",
+      "file": "./scene/reflections/Letters.hdr",
+      "stz": [
+        194.12,
+        -13.027,
+        2.194
+      ],
+      "radiusS": 13,
+      "facadeT": 14,
+      "radiusT": 4.5,
+      "facadeTop": 14,
+      "maxHeight": 5.5,
+      "nodes": [
+        "GD_S3_L03",
+        "GD_S3_L04",
+        "GD_S3_L05",
+        "GD_S3_L06"
+      ],
+      "tuned": {
+        "gain": 0.95,
+        "reflectanceGain": 1.4,
+        "haze": 0.004,
+        "absorption": 0.045
+      }
+    },
+    {
+      "id": "Butom",
+      "file": "./scene/reflections/Butom.hdr",
+      "stz": [
+        221.24,
+        -13.142,
+        2.194
+      ],
+      "radiusS": 12,
+      "facadeT": 13.9,
+      "radiusT": 4.5,
+      "facadeTop": 14,
+      "maxHeight": 5.5,
+      "nodes": [
+        "GD_S3_L08",
+        "GD_S3_L09",
+        "GD_S3_L10",
+        "GD_S3_L11"
+      ],
+      "tuned": {
+        "gain": 0.96,
+        "reflectanceGain": 1.4,
+        "haze": 0.004,
+        "absorption": 0.045
+      }
+    },
+    {
+      "id": "Silks",
+      "file": "./scene/reflections/Silks.hdr",
+      "stz": [
+        220.93,
+        13.148,
+        2.18
+      ],
+      "radiusS": 14,
+      "facadeT": -13.9,
+      "radiusT": 4.5,
+      "facadeTop": 14,
+      "maxHeight": 5.5,
+      "nodes": [
+        "H07_low00",
+        "H07_low01",
+        "H07_low02",
+        "H07_low03",
+        "H07_low04"
+      ],
+      "tuned": {
+        "gain": 0.92,
+        "reflectanceGain": 1.35,
+        "haze": 0.004,
+        "absorption": 0.045
+      }
+    },
+    {
+      "id": "Suit",
+      "file": "./scene/reflections/Suit.hdr",
+      "stz": [
+        190.14,
+        13.154,
+        2.203
+      ],
+      "radiusS": 12,
+      "facadeT": -13.5,
+      "radiusT": 4.5,
+      "facadeTop": 14,
+      "maxHeight": 5.5,
+      "nodes": [
+        "H06_low01",
+        "H06_low02",
+        "H06_low03",
+        "H06_low04",
+        "H06_low05"
+      ],
+      "tuned": {
+        "gain": 0.92,
+        "reflectanceGain": 1.4,
+        "haze": 0.004,
+        "absorption": 0.045
+      }
+    },
+    {
+      "id": "Gallery",
+      "file": "./scene/reflections/Gallery.hdr",
+      "stz": [
+        75.62,
+        11.312,
+        2.209
+      ],
+      "radiusS": 9,
+      "facadeT": -12.7,
+      "radiusT": 4.5,
+      "facadeTop": 14,
+      "maxHeight": 5.5,
+      "nodes": [
+        "Dukat_shop1",
+        "Dukat_shop2",
+        "Dukat_shop3"
+      ],
+      "tuned": {
+        "gain": 0.93,
+        "reflectanceGain": 1.4,
+        "haze": 0.004,
+        "absorption": 0.045
+      }
+    },
+    {
+      "id": "Central",
+      "file": "./scene/reflections/Central.hdr",
+      "stz": [
+        257.231,
+        11.98,
+        2.133
+      ],
+      "radiusS": 16,
+      "facadeT": -10.5,
+      "radiusT": 4.5,
+      "facadeTop": 14,
+      "maxHeight": 5.5,
+      "nodes": [
+        "Central_Base_07",
+        "Central_Base_09",
+        "Central_Base_10",
+        "Central_Base_11",
+        "Central_CornerShop",
+        "Central_Entrance"
+      ],
+      "tuned": {
+        "gain": 0.9,
+        "reflectanceGain": 1.4,
+        "haze": 0.004,
+        "absorption": 0.045
+      }
+    },
+    {
+      "id": "Fruits",
+      "file": "./scene/reflections/Fruits.hdr",
+      "stz": [
+        224.686,
+        -22.316,
+        2.013
+      ],
+      "radiusS": 4,
+      "facadeS": 250.8,
+      "radiusT": 9.5,
+      "facadeTop": 14,
+      "maxHeight": 5.5,
+      "nodes": [
+        "GD_Return_L00_00",
+        "GD_Return_L00_01",
+        "GD_Return_L01_00",
+        "GD_Return_L02_00",
+        "GD_Return_L02_01",
+        "GD_Return_L02_02"
+      ],
+      "tuned": {
+        "gain": 0.94,
+        "reflectanceGain": 1.35,
+        "haze": 0.004,
+        "absorption": 0.045
+      }
+    },
+    {
+      "id": "Shanin",
+      "file": "./scene/reflections/Shanin.hdr",
+      "stz": [
+        224.875,
+        -27,
+        2.121
+      ],
+      "radiusS": 4,
+      "facadeS": 250.8,
+      "radiusT": 10.5,
+      "facadeTop": 14,
+      "maxHeight": 5.5,
+      "nodes": [
+        "GD_Return_L00_01",
+        "GD_Return_L01_00",
+        "GD_Return_L02_00",
+        "GD_Return_L02_01",
+        "GD_Return_L02_02",
+        "GD_Return_L03_00",
+        "GD_Return_L03_01"
+      ],
+      "tuned": {
+        "gain": 0.94,
+        "reflectanceGain": 1.35,
+        "haze": 0.004,
+        "absorption": 0.045
+      }
+    },
+    {
+      "id": "InnSide",
+      "file": "./scene/reflections/InnSide.hdr",
+      "stz": [
+        250.46,
+        15.013,
+        2.089
+      ],
+      "radiusS": 4,
+      "facadeS": 224.29,
+      "radiusT": 12,
+      "facadeTop": 14,
+      "maxHeight": 5.5,
+      "nodes": [
+        "Central_ReturnBase_05",
+        "Central_ReturnBase_06",
+        "Central_Side"
+      ],
+      "tuned": {
+        "gain": 0.9,
+        "reflectanceGain": 1.35,
+        "haze": 0.004,
+        "absorption": 0.045
+      }
+    }
+  ],
+  "sourceVersion": "B01_v096"
+}

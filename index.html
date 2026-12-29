@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#102d2a" />
+    <link rel="preload" as="image" type="image/webp" media="(aspect-ratio > 4/5)" href="/street-view110.webp" fetchpriority="high" />
+    <link rel="preload" as="image" type="image/webp" media="(aspect-ratio <= 4/5)" href="/street-tall110.webp" fetchpriority="high" />
+    <link rel="stylesheet" href="/src/style.css" />
+    <link rel="stylesheet" href="/src/print-shop.css" />
+    <link rel="stylesheet" href="/src/album.css" />
+    <link rel="stylesheet" href="/src/guide.css" />
+    <link rel="stylesheet" href="/src/excursion.css" />
+    <link rel="stylesheet" href="/src/clock.css" />
+    <link rel="icon" href="/sign.svg" />
+    <meta name="description" content="Прогуляйтесь по Николаевской улице Оренбурга летом 1913 года или выберите шестиминутную экскурсию по 11 местам." />
+    <title>Оренбург, 1913</title>
+  </head>
+  <body>
+    <svg class="symbols" aria-hidden="true" width="0" height="0" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <symbol id="i-film" viewBox="0 0 24 24"><path d="M6 4.1a1 1 0 0 1 1.5-.85L21 11.14a1 1 0 0 1 0 1.72L7.5 20.75A1 1 0 0 1 6 19.9Z"/></symbol>
+        <symbol id="i-hour-morning" viewBox="0 0 28 24"><path d="M8 16a6 6 0 0 1 12 0M2 16h24M6 20h16M14 2v4M4 6l3 3M24 6l-3 3M2 12h2M24 12h2"/></symbol>
+        <symbol id="i-hour-day" viewBox="0 0 28 24"><circle cx="14" cy="12" r="6"/><path d="M14 1v2M14 21v2M3 12h2M23 12h2M6 4l2 2M20 18l2 2M22 4l-2 2M8 18l-2 2"/></symbol>
+        <symbol id="i-hour-evening" viewBox="0 0 28 24"><path d="M8 14a6 6 0 0 1 12 0M2 14h24M5 18h18M11 22h6M11 3l3 3 3-3M5 6l2 2M23 6l-2 2"/></symbol>
+        <symbol id="i-hour-night" viewBox="0 0 28 24"><path d="M14 3a9 9 0 1 0 9 13A10 10 0 0 1 14 3ZM21 2v7M17.5 5.5h7"/></symbol>
+        <symbol id="i-look" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v18a9 9 0 0 0 0-18" fill="currentColor" stroke="none"/></symbol>
+        <symbol id="i-guide" viewBox="0 0 24 24"><path d="M3 16v-4a9 9 0 0 1 18 0v4M3 13h4v7H5a2 2 0 0 1-2-2ZM21 13h-4v7h2a2 2 0 0 0 2-2Z"/></symbol>
+        <symbol id="i-walk" viewBox="0 0 24 24"><circle cx="14" cy="3.6" r="1.8"/><path d="m5 12 2-4 5-1 3 5 4 1M12 7l-2 6 4.3 3 1.7 6m-6-9-1.8 5L4 21"/></symbol>
+        <symbol id="i-sound" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM15.5 9a4.6 4.6 0 0 1 0 6M18.2 6a8.4 8.4 0 0 1 0 12"/></symbol>
+        <symbol id="i-muted" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zm13 1 5 5m0-5-5 5"/></symbol>
+        <symbol id="i-route" viewBox="0 0 24 24"><path d="m2.7 6 6-3 6.6 3 6-3v15l-6 3-6.6-3-6 3zm6-3v15m6.6-12v15"/></symbol>
+        <symbol id="i-history" viewBox="0 0 24 24"><path d="M12 6C8 3.3 5.5 3.7 2.5 4.6v14c3-1 6-1 9.5 1.3 3.5-2.3 6.5-2.3 9.5-1.3v-14C18.5 3.7 16 3.3 12 6Zm0 0v14"/></symbol>
+        <symbol id="i-controls" viewBox="0 0 24 24"><path d="M3 6h3m4 0h11M3 12h11m4 0h3M3 18h5m4 0h9"/><circle cx="8" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></symbol>
+        <symbol id="i-close" viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></symbol>
+        <symbol id="i-return" viewBox="0 0 24 24"><path d="M3.5 11a8.5 8.5 0 1 1 2.4 7M3.5 4v7h7"/></symbol>
+        <symbol id="i-back" viewBox="0 0 24 24"><path d="m11 5-7 7 7 7M4 12h16"/></symbol>
+        <symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></symbol>
+        <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="3.8"/></symbol>
+        <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12Q12-3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3.5"/></symbol>
+        <symbol id="i-lens" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6M7 10h6m-3-3v6"/></symbol>
+        <symbol id="i-stroll" viewBox="0 0 42 48">
+          <path fill="currentColor" d="M16 6q0-5 5-5t5 5l4 1.5-1 1-16-.7v-1L16 6zm1 3 9 .4 1 4h-2l-1 3-4-1-1-2-2-1zM18 14l4 4 2-1 1 6 4 2 4-1 1 3-6 2-4-2 1 6-7 1-4-2 2-9-3 2-3 7-3-1 3-9zM14 33l6 2-5 6-6 4-1-3 5-4zm7 2 5-1 3 8 4 2 1 2h-7l-3-6z"/>
+          <path fill="none" stroke="currentColor" stroke-width="1.65" d="M32 25q3-4 4 0l-1 21"/>
+        </symbol>
+        <symbol id="i-cinematograph" viewBox="0 0 48 48">
+          <g fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="13" cy="10" r="7.8"/><circle cx="30" cy="10" r="7.8"/><path d="M20 32 10 46m10-14 1 14m-1-14 11 14M5 23H1v8h4"/></g>
+          <path d="M6 19h27v14H6ZM35 22l10-4v15l-10-4Z" fill="currentColor"/>
+          <g fill="currentColor"><circle cx="13" cy="10" r="2.6"/><circle cx="30" cy="10" r="2.6"/></g>
+        </symbol>
+        <symbol id="i-flourish" viewBox="0 0 130 24">
+          <g stroke="currentColor" stroke-width="1" fill="none">
+            <path d="M4 12h88c15 0 17-9 24-9 6 0 7 7 1 7-3 0-3-3-1-3M45 15h40c14 0 21-9 23-10M84 12c17 0 21 9 30 9 5 0 6-6 1-6-2 0-3 2-1 3"/>
+            <path d="M121 12l4-3 4 3-4 3zM1 12l3-1.8L7 12l-3 1.8z" fill="currentColor"/>
+          </g>
+        </symbol>
+      </defs>
+    </svg>
+    <main class="viewer" id="viewer" data-mode="loading" aria-label="Прогулка по Николаевской улице">
+      <div class="stage" id="stage">
+        <canvas id="scene" inert tabindex="0" aria-label="Трёхмерная сцена"></canvas>
+        <div id="episode-shutter" aria-hidden="true" hidden></div>
+      </div>
+      <div id="place-marks" role="group" aria-label="Исторические места рядом" hidden>
+        <button id="place-prompt" tabindex="-1" aria-controls="place-card" hidden><kbd>E</kbd><span></span></button>
+      </div>
+      <button id="street-map" hidden aria-label="Развернуть план Николаевской улицы" title="Развернуть план улицы (N)" aria-controls="large-plan" aria-keyshortcuts="N">
+        <span class="chart-paper"></span>
+        <span class="chart-key"><span id="plan-note">Николаевская улица</span>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h5v5m-6 1 6-6M4 15v5h5m1-6-6 6"/></svg>
+        </span>
+      </button>
+      <dialog id="large-plan" aria-labelledby="plan-title">
+        <header><div><p>Оренбургъ · 1913</p><h2 id="plan-title">Николаевская улица</h2></div>
+        <button id="plan-close" type="button" title="Закрыть (Esc)" aria-label="Закрыть план" autofocus><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-close"/></svg></button></header>
+        <section class="chart-paper" aria-label="Исторические места"></section>
+        <p class="plan-caption">Выберите место, чтобы отметить его на плане. Расстояние указано по прямой.</p>
+        <div id="plan-key"></div>
+        <div class="plan-end"><span>Подойдите к метке и нажмите <kbd>E</kbd></span><button id="plan-clear">Снять отметку</button></div>
+      </dialog>
+      <header class="toolbar" aria-label="Управление просмотром">
+        <button class="brand" id="home-button" title="На заставку" aria-label="На заставку" disabled>
+          <svg class="icon back" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-back"/></svg> <span id="subtitle">Оренбургъ <em>1913</em></span>
+        </button>
+        <nav class="actions" aria-label="Прогулка">
+          <button id="route-button" aria-label="Маршрут" aria-controls="route" aria-expanded="false" hidden><svg class="icon route" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-route"/></svg> <span>Маршрут</span></button>
+          <button id="history-button" aria-label="История" aria-controls="history" aria-expanded="false" hidden><svg class="icon history" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-history"/></svg> <span>История</span></button>
+          <button id="movie-button" aria-label="Смотреть как фильм" title="Экскурсия по 11 местам" hidden><svg class="icon film" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-film"/></svg> <span>Фильм</span></button>
+          <button id="sound-button" hidden aria-label="Звуки улицы" aria-pressed="false" title="Звуки улицы (M)"><svg class="icon sound" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-sound"/></svg> <svg class="icon muted" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-muted"/></svg></button>
+          <button id="look-button" aria-label="Изображение" aria-controls="look-panel" aria-expanded="false" title="Изображение · Сравнить (V)" hidden><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-look"/></svg> <span>Вид</span></button>
+          <button id="help-button" aria-controls="help" aria-expanded="false" aria-label="Управление и настройки" title="Управление и настройки"><svg class="icon controls" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-controls"/></svg></button>
+          <button id="walk-button" class="primary" hidden>Идти</button>
+        </nav>
+      </header>
+      <section id="welcome" aria-label="Оренбург, 1913 год">
+        <picture class="street-view" aria-hidden="true">
+          <source media="(aspect-ratio <= 4/5)" srcset="/street-tall110.webp" />
+          <img alt="" src="/street-view110.webp" fetchpriority="high" />
+        </picture>
+        <header class="cover-heading">
+          <div class="year"><svg class="icon flourish" aria-hidden="true" viewBox="0 0 130 24"><use href="#i-flourish"/></svg><span>1913</span><svg class="icon flourish" aria-hidden="true" viewBox="0 0 130 24"><use href="#i-flourish"/></svg></div>
+          <h1>
+            <svg viewBox="-2 -4 696 119" role="img" aria-label="Оренбургъ">
+              <use href="/orenburg-letters.svg#type" x="1.9" y="3.3" fill="#c3a166" stroke="#a07d40" stroke-width="1.5"/>
+              <use href="/orenburg-letters.svg#type" fill="currentColor" stroke="currentColor" stroke-width="1.7"/>
+            </svg>
+          </h1>
+          <p class="location">Николаевская улица</p>
+        </header>
+        <div class="cover-tools">
+          <a id="project-github" href="https://github.com/Overman775/orenburg_1913" target="_blank" rel="noopener noreferrer" aria-label="GitHub проекта «Оренбург 1913», откроется в новой вкладке">
+            <svg aria-hidden="true" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.49c-2.23.48-2.7-.95-2.7-.95-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.81.06 1.24.83 1.24.83.72 1.22 1.88.87 2.34.66.07-.52.28-.87.51-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.35-1.02.08-2.12 0 0 .67-.21 2.2.82a7.7 7.7 0 0 1 4 0c1.53-1.03 2.2-.82 2.2-.82.43 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.66 3.95.29.25.54.74.54 1.49v2.19c0 .21.14.46.55.38A8 8 0 0 0 8 0Z"/></svg>
+            GitHub
+          </a>
+          <button type="button" id="intro-sound" hidden aria-pressed="true">
+            <svg class="icon sound" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-sound"/></svg>
+            <svg class="icon muted" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-muted"/></svg>
+            <span>Со звуком</span>
+          </button>
+        </div>
+        <div class="cover-actions">
+          <div id="loading" role="status" aria-live="polite">
+            <p id="loading-title" hidden></p>
+            <div class="load-labels"><span id="loading-detail">Открываем улицу</span><span id="load-percent" aria-hidden="true">1%</span></div>
+            <progress id="load-progress" max="1" value="0.015" aria-label="Подготовка прогулки"></progress>
+            <button id="retry" hidden>Попробовать снова</button>
+          </div>
+          <div id="choices" hidden>
+            <button id="choose-walk" class="primary"><svg class="trade-mark" aria-hidden="true" viewBox="0 0 42 48"><use href="#i-stroll"/></svg> <span>Свободная прогулка</span></button>
+            <button id="choose-film" title="Экскурсия с рассказами · 11 мест · 6 минут"><svg class="trade-mark" aria-hidden="true" viewBox="0 0 48 48"><use href="#i-cinematograph"/></svg> <span>Фильм-экскурсия</span></button>
+          </div>
+        </div>
+        <footer class="cover-foot">
+          <span>Художественная реконструкция</span>
+          <div class="cover-author">
+            <span><em>Автор</em> Алексей Здоровых</span>
+            <div class="cover-author-links">
+              <a id="author-telegram" href="https://t.me/az_aiover" target="_blank" rel="noopener noreferrer" aria-label="Telegram Алексея Здоровых, откроется в новой вкладке">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M21.9 3.1c.7-.28 1.26.12 1.11 1.11l-3.18 15.5c-.15.79-.64 1-1.28.57l-5.05-3.71-2.52 2.38c-.29.27-.54.4-.82.4l.41-5.08 9.18-8.17c.38-.34.04-.52-.38-.24L8.12 12.98l-5.05-1.56c-1.04-.33-1.02-.97.22-1.46Z"/></svg>
+                Telegram
+              </a>
+              <a id="author-site" href="https://alexeyzdorovykh.ru/" target="_blank" rel="noopener noreferrer" aria-label="Сайт Алексея Здоровых, откроется в новой вкладке">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>
+                Сайт
+              </a>
+            </div>
+          </div>
+        </footer>
+      </section>
+      <section id="cinema" aria-label="Экскурсия по Николаевской улице" hidden>
+        <div id="film-shade" aria-hidden="true"></div>
+        <aside id="guide-card" aria-labelledby="guide-title" hidden>
+          <div class="guide-paper">
+            <div class="guide-line"><span id="guide-count"></span></div>
+            <h2 id="guide-title"></h2>
+            <button type="button" id="guide-photo" aria-controls="photo-viewer" aria-label="Рассмотреть архивную фотографию">
+              <img id="guide-image" alt="" decoding="async"/>
+              <span class="print-lens" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#i-lens"/></svg></span>
+            </button>
+            <div id="guide-credit"></div>
+            <p id="guide-copy"></p>
+          </div>
+          <button type="button" id="guide-read" aria-controls="place-card">
+            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-history"/></svg>
+            <span>История и источники</span><kbd>E</kbd>
+          </button>
+        </aside>
+        <div id="guide-way" hidden><i></i><span></span></div>
+        <div class="film-ui">
+          <div class="film-actions">
+          <button id="film-home"><svg class="icon back" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-back"/></svg> На заставку</button>
+          <button id="film-narration" aria-keyshortcuts="G" aria-label="Голос экскурсовода" aria-pressed="false" hidden>
+            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-guide"/><path class="quiet" d="M3 3l18 18"/></svg><span>Голос</span>
+          </button>
+          </div>
+          <button id="film-look" aria-controls="look-panel" aria-expanded="false" title="Изображение · Сравнить (V)" hidden><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-look"/></svg> Вид</button>
+          <div class="transport">
+            <div id="film-ticks" aria-hidden="true"></div>
+            <input type="range" id="film-time" min="0" max="370" value="0" step="0.05" aria-label="Позиция в фильме" />
+            <button id="film-prev" aria-label="Предыдущая остановка" title="Предыдущая остановка (Page Up)"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5v14M19 5 9 12l10 7z"/></svg></button>
+            <button id="film-play" aria-label="Пауза" title="Пауза"><svg class="icon pause" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-pause"/></svg> <svg class="icon film" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-film"/></svg> <svg class="icon return" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-return"/></svg></button>
+            <button id="film-next" aria-label="Следующая остановка" title="Следующая остановка (Page Down)"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M19 5v14M5 5l10 7-10 7z"/></svg></button>
+            <span id="film-clock"></span>
+            <button type="button" id="film-hour" class="hour-trigger" aria-label="Время суток, день" aria-keyshortcuts="T" aria-controls="hour-panel" aria-expanded="false" hidden>
+                <svg class="icon hour-icon" aria-hidden="true" viewBox="0 0 28 24"><use href="#i-hour-day"/></svg>
+                <span>День</span><svg class="icon hour-caret" aria-hidden="true" viewBox="0 0 12 8"><path d="m1 6 5-4 5 4"/></svg>
+              </button>
+            <span id="film-section"></span>
+            <button id="film-sound" aria-label="Звуки улицы" aria-pressed="false"><svg class="icon sound" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-sound"/></svg> <svg class="icon muted" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-muted"/></svg></button>
+            <button id="film-fullscreen" aria-label="Во весь экран" title="Во весь экран"><svg class="icon expand" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-expand"/></svg></button>
+            <button id="take-over" class="primary" aria-label="Идти самому"><svg class="icon walk" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-walk"/></svg> <span>Идти<span> самому</span></span></button>
+          </div>
+        </div>
+      </section>
+      <aside id="hour-panel" aria-labelledby="clock-title" hidden>
+        <h2 id="clock-title">Время суток</h2>
+        <div class="hours" role="group" aria-label="Время суток">
+          <button type="button" data-hour="morning"><svg class="icon" aria-hidden="true" viewBox="0 0 28 24"><use href="#i-hour-morning"/></svg>Утро</button>
+          <button type="button" data-hour="day"><svg class="icon" aria-hidden="true" viewBox="0 0 28 24"><use href="#i-hour-day"/></svg>День</button>
+          <button type="button" data-hour="evening"><svg class="icon" aria-hidden="true" viewBox="0 0 28 24"><use href="#i-hour-evening"/></svg>Вечер</button>
+          <button type="button" data-hour="night"><svg class="icon" aria-hidden="true" viewBox="0 0 28 24"><use href="#i-hour-night"/></svg>Ночь</button>
+        </div>
+      </aside>
+      <aside id="look-panel" aria-labelledby="look-title" hidden>
+        <div class="look-title">
+          <h2 id="look-title">Изображение</h2>
+          <button class="close-drawer" id="look-close" aria-label="Закрыть"><svg class="icon close" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-close"/></svg></button>
+        </div>
+        <div class="look-modes" role="group" aria-label="Обработка сцены">
+          <button id="look-normal" aria-pressed="false">Обычная</button>
+          <button id="look-art" aria-pressed="false">Художественная</button>
+        </div>
+        <div class="look-value">
+          <label for="strength">Интенсивность</label>
+          <output id="look-percent" for="strength"></output>
+        </div>
+        <input id="strength" type="range" min="0" max="100" step="1" />
+        <div class="look-tip"><kbd>V</kbd> Сравнить в том же ракурсе</div>
+        <label id="summer-label" hidden>
+          <input type="checkbox" id="summer"/>
+          <span>Уличные эффекты<small>Стрижи, дорожная пыль и мотыльки</small></span>
+        </label>
+      </aside>
+      <aside id="route" class="drawer" aria-labelledby="route-title" hidden>
+        <div class="drawer-title"><h2 id="route-title">Маршрут</h2><button class="close-drawer" aria-label="Закрыть" data-close="route"><svg class="icon close" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-close"/></svg></button></div>
+        <div id="route-options" class="route-options" hidden>
+          <label for="route-selection"><span>Автопрогулка</span><select id="route-selection"></select></label>
+          <label for="pace" class="pace-select"><span>Темп</span><select id="pace"><option value="walk">Шагом</option><option value="run">Бегом</option></select></label>
+          <label id="route-reverse-label" class="checkbox" for="route-reverse"><input id="route-reverse" type="checkbox" /> В обратном направлении</label>
+          <button id="autowalk" class="primary">Начать автопрогулку</button>
+          <button id="route-episode" hidden>Пройти с начала эпизода</button>
+        </div>
+        <p class="muted" id="route-description">Остановки</p>
+        <ol id="stops" class="stops"></ol>
+        <label id="camera-control" for="camera" hidden><span>Виды улицы</span><select id="camera"></select></label>
+        <button id="reset" class="reset" hidden><svg class="icon return" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-return"/></svg> Вернуться к началу пути</button>
+      </aside>
+      <aside id="history" class="drawer" aria-labelledby="history-title" hidden>
+        <div class="drawer-title"><h2 id="history-title">История</h2><button class="close-drawer" aria-label="Закрыть" data-close="history"><svg class="icon close" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-close"/></svg></button></div>
+        <canvas id="map" width="640" height="246" aria-label="Схема и текущее положение"></canvas>
+        <p id="position" class="muted position"></p>
+        <h3 id="building-title">Нажмите на вывеску или фасад</h3>
+        <div id="building-detail"></div>
+      </aside>
+      <aside id="place-card" aria-labelledby="place-name" hidden>
+        <header class="place-head">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-history"/></svg>
+          <span>История места</span>
+          <div id="story-audio" hidden>
+            <button type="button" id="story-speak" aria-keyshortcuts="G">
+              <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-guide"/></svg>
+              <span>Послушать</span><time></time>
+            </button>
+            <button type="button" id="story-replay" title="Слушать с начала" aria-label="Слушать с начала"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-return"/></svg></button>
+          </div>
+          <button id="place-close" title="Закрыть (Esc)" aria-label="Закрыть историю места"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-close"/></svg></button>
+        </header>
+        <article id="place-text" tabindex="0" aria-labelledby="place-name">
+          <div id="place-location"></div>
+          <h2 id="place-name"></h2>
+          <div id="place-album"></div>
+        </article>
+        <footer><kbd>E</kbd> или <kbd>Esc</kbd> <span>Вернуться к прогулке</span></footer>
+      </aside>
+      <dialog id="photo-viewer" aria-labelledby="photo-name">
+        <header>
+          <h2 id="photo-name"></h2>
+          <button id="photo-size" aria-label="Увеличить фотографию" title="Увеличить" aria-pressed="false"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-lens"/></svg></button>
+          <button id="photo-close" aria-label="Закрыть фотографию" title="Закрыть (Esc)" autofocus><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-close"/></svg></button>
+        </header>
+        <div id="photo-paper" tabindex="0" aria-label="Архивный снимок"><img id="photo-print" alt="" draggable="false"/></div>
+        <footer>
+          <button id="photo-prev" aria-label="Предыдущая фотография"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-back"/></svg></button>
+          <div aria-live="polite"><p id="photo-caption"></p><p id="photo-credit"></p></div>
+          <button id="photo-next" aria-label="Следующая фотография"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-back"/></svg></button>
+        </footer>
+      </dialog>
+      <aside id="help" class="drawer" aria-labelledby="help-title" hidden>
+        <div class="drawer-title"><h2 id="help-title">Управление</h2><button class="close-drawer" aria-label="Закрыть" data-close="help"><svg class="icon close" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-close"/></svg></button></div>
+        <p class="touch-hint">Слева ведите джойстик в сторону движения. Сдвиньте его до края, чтобы бежать. Вторым пальцем поворачивайте камеру. Коснитесь золотой метки на фасаде, чтобы узнать историю здания.</p>
+        <dl class="keys">
+          <dt>WASD</dt><dd>Ходьба</dd>
+          <dt>Мышь</dt><dd>Нажмите на улицу и осмотритесь</dd>
+          <dt>↑ ← ↓ →</dt><dd id="arrow-action">Осмотреться</dd>
+          <dt>Shift</dt><dd>Удерживать для бега</dd>
+          <dt>C</dt><dd>Удерживать для приседания</dd>
+          <dt>Esc</dt><dd>Освободить курсор</dd>
+          <dt>T</dt><dd>Сменить время суток</dd>
+          <dt>G</dt><dd>Рассказ в карточке или голос экскурсовода</dd>
+          <dt>R</dt><dd>Вернуться на маршрут</dd>
+          <dt>E</dt><dd>Открыть историю у золотой метки или закрыть её. В разделе «История» выбрать фасад.</dd>
+          <dt>M</dt><dd>Звуки улицы</dd>
+          <dt>N</dt><dd>План улицы и места с историей</dd>
+          <dt>H</dt><dd>Скрыть или вернуть интерфейс</dd>
+          <dt>P</dt><dd>Частота кадров и нагрузка</dd>
+          <dt>F</dt><dd>Во весь экран</dd>
+        </dl>
+        <div class="graphics walk-options" id="walk-options" hidden>
+          <label><input type="checkbox" id="camera-bob" checked /> Покачивание камеры</label>
+          <label class="arrow-option"><input type="checkbox" id="arrow-walk" /> Ходьба стрелками</label>
+          <div id="volume-control" hidden>
+            <label for="sound-level">Громкость <input id="sound-level" type="range" min="0" max="100" value="68" /></label>
+            <p id="sound-note" class="muted"></p>
+          </div>
+        </div>
+        <div class="graphics" id="graphics" hidden>
+          <h3>Графика</h3>
+          <div class="graphics-row">
+            <select id="quality" aria-label="Качество графики">
+              <option value="auto">Авто · 60 FPS</option>
+              <option value="high">Высокое</option>
+              <option value="balanced">Среднее</option>
+              <option value="low">Лёгкое</option>
+            </select>
+            <button id="apply-quality" disabled>Применить</button>
+          </div>
+          <p class="muted" id="quality-info">В режиме «Авто» разрешение подстраивается под нагрузку.</p>
+        </div>
+        <button id="fullscreen" hidden>Во весь экран</button>
+        <button id="performance-switch" aria-controls="performance-panel" aria-pressed="false">Показать статистику</button>
+      </aside>
+      <aside id="performance-panel" aria-label="Производительность" hidden>
+        <div><strong id="framerate"></strong><span id="backend"></span><span id="frame-time"></span></div>
+        <canvas width="576" height="64" id="frame-graph" aria-label="Длительность кадров, отметка 16,7 мс"></canvas>
+        <span id="render-stats"></span>
+      </aside>
+      <div id="crosshair" class="crosshair" aria-hidden="true" hidden></div>
+      <div id="walk-bar">
+      <footer class="statusbar" id="statusbar" hidden>
+        <p class="navigation-hint" id="navigation-hint" hidden><span><kbd>WASD</kbd> <span>Идти</span></span>
+          <span><kbd>Мышь</kbd> <span>Осмотр</span></span>
+          <span><kbd>Shift</kbd> <span>Бег</span></span>
+          <span><kbd>E</kbd> <i class="hint-pearl"></i> История<span> места</span></span>
+          <span><kbd>Esc</kbd> <span>Курсор</span></span></p>
+
+      </footer>
+      <button type="button" id="walk-hour" class="hour-trigger" aria-label="Время суток, день" aria-keyshortcuts="T" aria-controls="hour-panel" aria-expanded="false" hidden>
+          <svg class="icon hour-icon" aria-hidden="true" viewBox="0 0 28 24"><use href="#i-hour-day"/></svg>
+          <span>День</span><kbd>T</kbd><svg class="icon hour-caret" aria-hidden="true" viewBox="0 0 12 8"><path d="m1 6 5-4 5 4"/></svg>
+        </button>
+      <button id="hud-switch" aria-label="Скрыть интерфейс" aria-keyshortcuts="H" title="Скрыть интерфейс (H)">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-eye"/><path d="M4 3l16 18"/></svg>
+        <span>Скрыть интерфейс</span><kbd>H</kbd>
+      </button>
+      </div>
+      <div id="touch-walk" hidden>
+        <div id="walk-stick" aria-hidden="true"><span></span></div>
+        <button id="touch-crouch" aria-pressed="false">Присесть</button>
+      </div>
+      <p id="announcement" class="sr-only" role="status" aria-live="polite"></p>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

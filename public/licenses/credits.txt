@@ -1,0 +1,79 @@
+Веб-версия «Оренбург, 1913»
+
+Three.js 0.188.0, MIT License
+Copyright © 2010–2026 three.js authors
+https://github.com/mrdoob/three.js
+
+meshoptimizer decoder 1.3, MIT License
+Copyright © 2016–2026 Arseny Kapoulkine
+https://github.com/zeux/meshoptimizer
+
+Basis Universal transcoder, Apache License 2.0
+Binomial LLC
+https://github.com/BinomialLLC/basis_universal
+
+First-person camera and gait adapted from Kōenji Station by norio (2026).
+Temporal filtering and optics also reference the techniques in src/optics.ts.
+Orenburg uses its own WebGPU passes, colour treatment and assets.
+MIT License, see tokyo-platform-MIT.txt
+https://github.com/norio/tokyo-platform/tree/66be30773d9e396975f0b93f82faf935b3d9e141/src
+
+Original footsteps, street ambience and carriage effects for Оренбург 1913.
+The street soundscape combines original foley with effects generated using OpenAI Sound.
+Russian tour narration uses the Marina voice from ElevenLabs.
+https://elevenlabs.io/
+
+Shop displays, painted signs, rooms and newspaper artwork include images
+generated with OpenAI ImageGen and edited for this reconstruction.
+The opening image is a view of the reconstructed street.
+Photographs used for research are listed in src/photo-index.json and
+linked from the relevant stories. Source scans are not distributed here.
+
+Human figures and skin maps adapted from MakeHuman Community, CC0.
+https://static.makehumancommunity.org/about/license.html
+https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html
+
+Additional plaster, paving, brick, wood and metal sources from Poly Haven, CC0.
+https://polyhaven.com/a/cobblestone_01
+https://polyhaven.com/a/cobblestone_05
+https://polyhaven.com/a/concrete_floor_02
+https://polyhaven.com/a/gravelly_sand
+https://polyhaven.com/a/metal_plate_02
+https://polyhaven.com/a/painted_metal_shutter
+https://polyhaven.com/a/plastered_wall_02
+https://polyhaven.com/a/plastered_wall_04
+https://polyhaven.com/a/red_brick_03
+https://polyhaven.com/a/rough_plaster_03
+https://polyhaven.com/a/stone_floor
+https://polyhaven.com/a/weathered_planks
+https://polyhaven.com/a/wood_table_001
+
+Александровский сад · Alexander Garden (107)
+Modified tree and shrub forms, foliage renders and distant tree groups.
+BlenderKit / Blendkit — https://www.blendkit.com/docs/licenses/
+Ahorn tree midsize — Blendkit Community, CC0
+https://www.blendkit.com/asset-gallery-detail/185bf569-41a5-4b4e-8b1d-e9e63e6e3af9/
+Shrub — Blendkit Community, CC0
+https://www.blendkit.com/asset-gallery-detail/2810ce15-1076-44e6-9b95-90487f8d5dc5/
+Decorative Urban Tree — Davide Tirindelli, CC0
+https://www.blendkit.com/asset-gallery-detail/c8af7417-b4d3-4cff-8a7a-b0afdb5a577f/
+Shrub — Blendkit Community, CC0
+https://www.blendkit.com/asset-gallery-detail/8d028649-180c-4a40-974d-842bd061fc04/
+Ahorn tree — Blendkit Community, CC0
+https://www.blendkit.com/asset-gallery-detail/4a6c5d73-b4f1-498c-a4ab-82e1019321ae/
+Linden Tree — Jeronimo Rodriguez, Royalty Free (rendered foliage and crown proportions only)
+https://www.blendkit.com/asset-gallery-detail/a1ced0a5-dc86-4307-bca1-fe38c35e9834/
+Leafy Grass — Charlotte Baglioni, Poly Haven, CC0
+https://polyhaven.com/a/leafy_grass
+https://polyhaven.com/license
+Оренбург, 1913 · Николаевская улица · 108
+Карты цвета, нормалей и шероховатости, Poly Haven, CC0
+Roots — Dimitrios Savva, Dario Barresi
+https://polyhaven.com/a/roots
+Rough Linen — colormass, Rico Cilliers
+https://polyhaven.com/a/rough_linen
+Brown Leather, Fabric Leather 02, Fine Grained Wood — Rob Tuytel
+https://polyhaven.com/a/brown_leather
+https://polyhaven.com/a/fabric_leather_02
+https://polyhaven.com/a/fine_grained_wood
+https://polyhaven.com/license

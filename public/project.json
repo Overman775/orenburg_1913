@@ -1,0 +1,85 @@
+{
+  "defaultProfile": "b01",
+  "profiles": {
+    "b01": {
+      "title": "Николаевская улица",
+      "area": "Оренбург 1913 · B01",
+      "grounds": "./ground/summer104.bin",
+      "castMeshopt": true,
+      "compactCast": true,
+      "glassWear": 1,
+      "warmMaterials": true,
+      "freezeStatic": true,
+      "contactShadows": true,
+      "filterCasters": true,
+      "near": 0.092,
+      "cloudCover": 0.4,
+      "occlusion": 1.5,
+      "haze": 0.48,
+      "parallelAssets": true,
+      "probeWorkers": 2,
+      "reuseSkinBounds": true,
+      "streetBatches": true,
+      "streetBudget": 192,
+      "streetOptions": {
+        "localOrigin": true,
+        "depthTieBreak": true
+      },
+      "batchShadows": true,
+      "blockShadowTier": "high",
+      "anisotropy": 8,
+      "lightPreset": "block-day",
+      "mergeChunks": true,
+      "glassMode": "probe-tuned",
+      "tone": "blender-agx",
+      "model": "./scene/street/",
+      "metadata": "./scene/street.json",
+      "geometryLod": {
+        "manifest": "./scene/lod.json",
+        "binary": "./scene/lod.bin"
+      },
+      "glassProbes": "./scene/reflections.json",
+      "skinBounds": "./scene/skin-bounds.json",
+      "playback": "./scene/playback.json",
+      "cast": "./scene/people/",
+      "castMetadata": "./scene/cast.json",
+      "smallProbes": {
+        "./scene/reflections/Arcade.hdr": "./scene/reflections/low/Arcade.hdr",
+        "./scene/reflections/Clock.hdr": "./scene/reflections/low/Clock.hdr",
+        "./scene/reflections/Pharmacy.hdr": "./scene/reflections/low/Pharmacy.hdr",
+        "./scene/reflections/Kiosk.hdr": "./scene/reflections/low/Kiosk.hdr",
+        "./scene/reflections/Strings.hdr": "./scene/reflections/low/Strings.hdr",
+        "./scene/reflections/Phials.hdr": "./scene/reflections/low/Phials.hdr",
+        "./scene/reflections/Goods.hdr": "./scene/reflections/low/Goods.hdr",
+        "./scene/reflections/Counter.hdr": "./scene/reflections/low/Counter.hdr",
+        "./scene/reflections/Pottery.hdr": "./scene/reflections/low/Pottery.hdr",
+        "./scene/reflections/Tea.hdr": "./scene/reflections/low/Tea.hdr",
+        "./scene/reflections/Hats.hdr": "./scene/reflections/low/Hats.hdr",
+        "./scene/reflections/Crockery.hdr": "./scene/reflections/low/Crockery.hdr",
+        "./scene/reflections/Novelties.hdr": "./scene/reflections/low/Novelties.hdr",
+        "./scene/reflections/Soap.hdr": "./scene/reflections/low/Soap.hdr",
+        "./scene/reflections/Letters.hdr": "./scene/reflections/low/Letters.hdr",
+        "./scene/reflections/Butom.hdr": "./scene/reflections/low/Butom.hdr",
+        "./scene/reflections/Silks.hdr": "./scene/reflections/low/Silks.hdr",
+        "./scene/reflections/Suit.hdr": "./scene/reflections/low/Suit.hdr",
+        "./scene/reflections/Gallery.hdr": "./scene/reflections/low/Gallery.hdr",
+        "./scene/reflections/Central.hdr": "./scene/reflections/low/Central.hdr",
+        "./scene/reflections/Fruits.hdr": "./scene/reflections/low/Fruits.hdr",
+        "./scene/reflections/Shanin.hdr": "./scene/reflections/low/Shanin.hdr",
+        "./scene/reflections/InnSide.hdr": "./scene/reflections/low/InnSide.hdr"
+      },
+      "streams": {
+        "./scene/street/": {
+          "span": 4194304,
+          "size": 85737056,
+          "sha256": "26692835498f5ffe18c80d034ac4b86a8c64ef9855976ff1deea1113776549ce"
+        },
+        "./scene/people/": {
+          "span": 4194304,
+          "size": 40684832,
+          "sha256": "c5477fd3bda0976acd1221cfdfa7b0f50205fd93d6a43d36a8652fe300ab5919"
+        }
+      }
+    }
+  }
+}
