@@ -10,10 +10,10 @@
     <link rel="icon" href="./sign.svg" />
     <meta name="description" content="Прогуляйтесь по Николаевской улице Оренбурга летом 1913 года или выберите шестиминутную экскурсию по 11 местам." />
     <title>Оренбург, 1913</title>
-    <script type="module" crossorigin src="./assets/index-DQ7iGhH4.js"></script>
+    <script type="module" crossorigin src="./assets/index-CooJsf9H.js"></script>
     <link rel="modulepreload" crossorigin href="./assets/three-gpu-C01KXStG.js">
     <link rel="modulepreload" crossorigin href="./assets/three-owk5e3dB.js">
-    <link rel="stylesheet" crossorigin href="./assets/index--UNtbfP3.css">
+    <link rel="stylesheet" crossorigin href="./assets/index-BakehXTR.css">
   </head>
   <body>
     <svg class="symbols" aria-hidden="true" width="0" height="0" xmlns="http://www.w3.org/2000/svg">
@@ -65,15 +65,20 @@
         <button id="place-prompt" tabindex="-1" aria-controls="place-card" hidden><kbd>E</kbd><span></span></button>
       </div>
       <dialog id="large-plan" aria-labelledby="plan-title">
-        <header><div><p>Оренбургъ · 1913</p><h2 id="plan-title">Николаевская улица</h2></div>
+        <header><div class="plan-heading"><p>Оренбургъ · 1913</p><h2 id="plan-title">Николаевская улица</h2></div>
+        <div class="plan-tools">
+          <button id="plan-locate" type="button" aria-label="Где я на карте"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/></svg>Где я</button>
+          <button id="plan-zoom" type="button"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-expand"/></svg><span>Вся улица</span></button>
+        </div>
         <button id="plan-close" type="button" title="Закрыть (Esc)" aria-label="Закрыть план" autofocus><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-close"/></svg></button></header>
         <section class="chart-paper" aria-label="Исторические места"></section>
-        <p class="plan-caption">Выберите место, чтобы отметить его на плане. Расстояние указано по прямой.</p>
+        <p class="plan-caption"><span>Выберите место, чтобы отметить его на плане. Расстояние указано по прямой.</span><span class="touch-label">Стрелка показывает, куда вы смотрите. Выберите место на карте или в списке.</span></p>
         <div id="plan-key"></div>
         <div class="plan-end"><span>Подойдите к метке и нажмите <kbd>E</kbd></span><button id="plan-clear">Снять отметку</button></div>
       </dialog>
       <div class="walk-tools">
-        <button id="street-map" hidden aria-label="Развернуть план Николаевской улицы" title="Развернуть план улицы (N)" aria-controls="large-plan" aria-keyshortcuts="N">
+        <button id="street-map" hidden aria-label="Карта Николаевской улицы" title="Развернуть план улицы (N)" aria-controls="large-plan" aria-haspopup="dialog" aria-keyshortcuts="N">
+          <span class="map-label"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-route"/></svg>Карта</span>
           <span class="chart-paper"></span>
           <span class="chart-key"><span id="plan-note">Николаевская улица</span>
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h5v5m-6 1 6-6M4 15v5h5m1-6-6 6"/></svg>
@@ -86,7 +91,7 @@
           <nav class="actions" aria-label="Прогулка">
             <button id="route-button" aria-label="Маршрут" aria-controls="route" aria-expanded="false" hidden><svg class="icon route" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-route"/></svg> <span>Маршрут</span></button>
             <button id="history-button" aria-label="История" aria-controls="history" aria-expanded="false" hidden><svg class="icon history" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-history"/></svg> <span>История</span></button>
-            <button id="movie-button" aria-label="Смотреть как фильм" title="Экскурсия по 11 местам" hidden><svg class="icon film" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-film"/></svg> <span>Фильм</span></button>
+            <button id="movie-button" aria-label="Экскурсия" title="Экскурсия по 11 местам" hidden><svg class="icon film" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-film"/></svg> <span>Экскурсия</span></button>
             <button id="sound-button" hidden aria-label="Звуки улицы" aria-pressed="false" title="Звуки улицы (M)"><svg class="icon sound" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-sound"/></svg> <svg class="icon muted" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-muted"/></svg><span class="touch-label">Звук</span></button>
             <button id="look-button" aria-label="Изображение" aria-controls="look-panel" aria-expanded="false" title="Изображение · Сравнить (V)" hidden><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-look"/></svg> <span>Вид</span></button>
             <button id="fullscreen" data-fullscreen aria-label="Во весь экран" aria-keyshortcuts="F"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-expand"/></svg><span class="touch-label">Во весь экран</span></button>
@@ -131,7 +136,7 @@
           </div>
           <div id="choices" hidden>
             <button id="choose-walk" class="primary"><svg class="trade-mark" aria-hidden="true" viewBox="0 0 42 48"><use href="#i-stroll"/></svg> <span>Свободная прогулка</span></button>
-            <button id="choose-film" title="Экскурсия с рассказами · 11 мест · 6 минут"><svg class="trade-mark" aria-hidden="true" viewBox="0 0 48 48"><use href="#i-cinematograph"/></svg> <span>Фильм-экскурсия</span></button>
+            <button id="choose-film" title="Экскурсия с рассказами · 11 мест · 6 минут"><svg class="trade-mark" aria-hidden="true" viewBox="0 0 48 48"><use href="#i-cinematograph"/></svg> <span>Экскурсия</span></button>
           </div>
         </div>
         <footer class="cover-foot">
@@ -180,7 +185,7 @@
           <button id="film-look" aria-controls="look-panel" aria-expanded="false" title="Изображение · Сравнить (V)" hidden><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-look"/></svg> Вид</button>
           <div class="transport">
             <div id="film-ticks" aria-hidden="true"></div>
-            <input type="range" id="film-time" min="0" max="370" value="0" step="0.05" aria-label="Позиция в фильме" />
+            <input type="range" id="film-time" min="0" max="370" value="0" step="0.05" aria-label="Позиция в экскурсии" />
             <button id="film-prev" aria-label="Предыдущая остановка" title="Предыдущая остановка (Page Up)"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5v14M19 5 9 12l10 7z"/></svg></button>
             <button id="film-play" aria-label="Пауза" title="Пауза"><svg class="icon pause" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-pause"/></svg> <svg class="icon film" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-film"/></svg> <svg class="icon return" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-return"/></svg></button>
             <button id="film-next" aria-label="Следующая остановка" title="Следующая остановка (Page Down)"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M19 5v14M5 5l10 7-10 7z"/></svg></button>
