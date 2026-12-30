@@ -2,9 +2,13 @@
 
 [Explore the street](https://overman775.github.io/orenburg_1913/) · [По-русски](README.md)
 
-![Nikolaevskaya Street in the 3D reconstruction](public/street-view110.webp)
+https://github.com/user-attachments/assets/c602b930-f8b9-4495-b586-e7539880ebf3
 
-It’s the summer of 1913. A horse-drawn carriage passes Gostiny Dvor. Cameras line the window of Shanin’s shop, and newspapers hang at the kiosk by Butom’s corner. Explore Nikolaevskaya Street on foot or take a six-minute guided tour with 11 stops. The interface and narration are in Russian.
+A summer day on Nikolaevskaya Street in 56 seconds. As the carriage rolls past Gostiny Dvor, look up at the shop signs. Which camera brand can you spot above Shanin’s shop?
+
+[Download the original teaser (MP4, 720p, 19.7 MB)](https://github.com/Overman775/orenburg_1913/raw/refs/heads/main/docs/media/orenburg-1913-720p.mp4)
+
+Explore Nikolaevskaya Street on foot or take a six-minute guided tour with 11 stops. The interface and narration are in Russian.
 
 Linger near the theatre or pharmacy and you can hear people talking quietly. A man reads a newspaper by the kiosk. A carriage stops at the hotel. I imagined these small scenes to give a sense of everyday life on the street.
 

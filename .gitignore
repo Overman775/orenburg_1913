@@ -17,6 +17,7 @@ Thumbs.db
 *.blend*
 *.zip
 *.mp4
+!/docs/media/orenburg-1913-720p.mp4
 /public/album/
 /research/
 /exports/
