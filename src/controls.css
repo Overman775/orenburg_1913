@@ -1,0 +1,175 @@
+/* The same controls move between the desktop toolbar and the touch menu. */
+.walk-tools {display:contents;}
+#walk-menu,.touch-label,#touch-tip {display:none;}
+.actions #fullscreen {width:40px;padding:0;}
+#intro-fullscreen {min-width:44px;padding-inline:.65em;}
+#screen-message {
+  position:absolute;z-index:15;inset:auto 50% 20% auto;transform:translateX(50%);
+  width:max-content;max-width:min(88vw,26rem);text-align:center;pointer-events:none;
+  padding:.8em 1em;font:1rem/1.35 var(--display);border:1px solid var(--brass);
+  background:var(--enamel);color:var(--paper);box-shadow:var(--edging);border-radius:5px;
+}
+@media (max-width:480px) and (pointer:fine) {
+  .actions #fullscreen {width:34px;}
+}
+
+@media (pointer:coarse) {
+  :root {
+    --safe-t:env(safe-area-inset-top,0px);
+    --safe-r:env(safe-area-inset-right,0px);
+    --safe-b:env(safe-area-inset-bottom,0px);
+    --safe-l:env(safe-area-inset-left,0px);
+    --top:calc(var(--safe-t) + 10px);
+    --right:calc(var(--safe-r) + 12px);
+    --bottom:calc(var(--safe-b) + 10px);
+    --left:calc(var(--safe-l) + 12px);
+    --room:calc(100dvh - var(--top) - var(--bottom));
+    --space:calc(100vw - var(--left) - var(--right));
+    --stick:clamp(94px,27vmin,128px);
+  }
+  .viewer {height:100dvh;}
+  .cover-tools {right:var(--right);top:var(--top);}
+  .cover-tools :is(button,a) {min-height:44px;}
+  .cover-foot {bottom:var(--bottom);left:var(--left);right:var(--right);}
+  .cover-actions {margin-bottom:var(--safe-b);bottom:max(70px,9vh);left:var(--left);right:var(--right);}
+  .walk-tools {
+    position:absolute;top:var(--top);right:var(--right);display:flex;
+    flex-direction:column;align-items:flex-end;gap:9px;pointer-events:none;
+  }
+  #street-map {
+    position:static;pointer-events:auto;padding:4px;width:clamp(144px,41vw,215px);
+    min-height:44px;box-shadow:var(--edging),0 2px 6px #0a1f1b36;
+  }
+  #street-map .chart-key {padding:.23rem .2rem .1rem;}
+  .walk-tools .toolbar {position:static;}
+  .walk-tools .actions {padding:0;border-radius:50%;}
+  .walk-tools .actions #help-button {
+    width:48px;height:48px;padding:0;border:0;border-radius:50%;touch-action:manipulation;
+  }
+  #help-button .icon {width:25px;height:25px;}
+  .viewer.reading .walk-tools,.viewer:has(#large-plan[open],.drawer:not([hidden]),#look-panel:not([hidden]),#hour-panel:not([hidden])) .walk-tools,
+  .viewer.reading #touch-walk,.viewer:has(#large-plan[open],.drawer:not([hidden]),#look-panel:not([hidden]),#hour-panel:not([hidden])) #touch-walk {
+    visibility:hidden;
+  }
+  #walk-bar {bottom:var(--bottom);}
+  .viewer.hud-off #walk-bar #hud-switch {min-height:44px;padding:0;}
+  #walk-stick {
+    width:var(--stick);left:calc(var(--left) + clamp(8px,4vw,46px));
+    bottom:calc(var(--bottom) + 65px);-webkit-touch-callout:none;
+    background:radial-gradient(circle,#0c31287d 38%,#0b2a24a8);
+    border:1px solid #ffe4a6ad;box-shadow:inset 0 0 0 4px #0a211945,inset 0 0 0 5px #f9d99677,0 2px 9px #071c1640;
+  }
+  #walk-stick::before,#walk-stick::after {
+    content:"";position:absolute;inset:9px;pointer-events:none;
+    background:linear-gradient(#ffebbe,#f8d794);
+    clip-path:polygon(42% 6%,50% 0,58% 6%,50% 4%);
+  }
+  #walk-stick::after {transform:rotate(180deg);}
+  #walk-stick span {width:38%;border:1px solid #fff3cb;opacity:.94;}
+  #walk-stick.held {background-color:#0b2a2466;}
+  #walk-stick.held span {opacity:1;}
+  #walk-stick.held ~ #touch-tip {visibility:hidden;}
+  #touch-tip {
+    display:block;position:absolute;bottom:var(--bottom);left:50%;transform:translateX(-50%);
+    font:.96rem/1.24 var(--display);padding:.55em .86em;text-align:center;
+    color:#fff3d5;background:#0b3029d9;border:1px solid #e1c07b9c;border-radius:4px;
+    box-shadow:0 2px 6px #081a1638;width:max-content;max-width:var(--space);
+    pointer-events:none;user-select:none;text-wrap:balance;
+  }
+  .viewer.hud-off #touch-tip,.viewer:has(#place-prompt:not([hidden])) #touch-tip {display:none;}
+  #place-prompt {min-height:44px;}
+  #large-plan {
+    inset:var(--top) var(--right) var(--bottom) var(--left);
+    max-width:var(--space);max-height:var(--room);padding:0 .9rem .85rem;
+  }
+  #large-plan header {
+    position:sticky;z-index:1;top:0;background:#14372f;padding:.68rem 0;
+    border-bottom:1px solid #e4c0774a;
+  }
+  #large-plan #plan-close,.drawer .close-drawer,#look-panel .close-drawer {width:44px;min-height:44px;flex:none;}
+  #plan-key button,#plan-clear {min-height:44px;}
+  .viewer[data-mode=walk] :is(.drawer,#look-panel),#place-card,.viewer.film-reading #place-card {
+    top:var(--top);right:var(--right);bottom:auto;width:min(24rem,var(--space));max-height:var(--room);
+    overscroll-behavior:contain;
+  }
+  #place-card,.viewer[data-mode=film].film-reading #place-card:not([hidden]) {
+    inset:var(--top) var(--right) var(--bottom) auto;max-height:var(--room);width:min(31rem,var(--space));
+  }
+  #place-close {min-height:44px;}
+  .viewer[data-mode=walk] #history {top:auto;bottom:var(--bottom);max-height:min(54dvh,var(--room));}
+  .drawer .drawer-title {padding-block:.32rem;}
+  #walk-menu {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;}
+  #walk-menu :is(#walk-hour,#hud-switch,button) {
+    display:flex;position:static;transform:none;align-items:center;justify-content:flex-start;
+    width:100%;margin:0;min-height:48px;gap:.5em;padding:.42em .62em;box-shadow:none;
+    font:1rem/1.15 var(--display);color:var(--text);text-align:left;white-space:normal;
+  }
+  #walk-menu button .icon {color:var(--gold);width:20px;height:20px;}
+  #walk-menu :is(.touch-label,#walk-hour span) {display:inline;}
+  #walk-menu :is(kbd,#subtitle,.hour-caret),#walk-menu #hud-switch::after {display:none;}
+  #walk-menu #hud-switch,#walk-menu #walk-button {grid-column:1/-1;justify-content:center;}
+  #walk-menu #hud-switch span {display:inline;}
+  #walk-menu #walk-button {color:var(--ink);}
+  #walk-menu #walk-button[data-free=true] {display:none;}
+  .drawer .touch-hint {font:1rem/1.33 var(--display);color:var(--muted);text-wrap:pretty;}
+  #walk-options {gap:.4rem;padding-top:.42rem;}
+  #walk-options label,.graphics-row :is(select,button),#performance-switch,.drawer .stops button {min-height:44px;}
+  #walk-options input[type=checkbox] {width:21px;height:21px;}
+  #sound-level {height:36px;}
+  #sound-note {margin:0;}
+  #walk-menu #walk-hour .hour-caret {display:block;width:12px;height:8px;transform:rotate(90deg);margin-left:auto;}
+  .viewer[data-mode=walk] #hour-panel {
+    top:var(--top);right:var(--right);left:auto!important;bottom:auto!important;width:min(344px,var(--space));
+  }
+  .viewer[data-mode=walk] #hour-panel::after {display:none;}
+  #performance-panel {top:var(--top);left:var(--left);width:min(17rem,48vw);pointer-events:none;}
+  .viewer:has(.drawer:not([hidden]),#look-panel:not([hidden]),#hour-panel:not([hidden])) #performance-panel {display:none;}
+  .film-actions {top:var(--top);left:var(--left);}
+  .film-ui #film-look {top:var(--top);right:var(--right);}
+  #cinema .transport {left:var(--left);right:var(--right);bottom:var(--bottom);}
+  #cinema .transport button:not(.primary),#cinema .transport #take-over {min-height:44px;}
+  #guide-card,#guide-way {margin-bottom:var(--safe-b);}
+  .viewer[data-mode=film] #look-panel {
+    right:var(--right);top:calc(var(--top) + 52px);max-height:calc(var(--room) - 52px);
+    width:min(23rem,var(--space));
+  }
+}
+@media (pointer:coarse) and (orientation:portrait) {
+  .cover-tools {left:var(--left);justify-content:center;}
+  .cover-heading {top:max(9vh,calc(var(--top) + 62px));}
+  #place-prompt {
+    left:50%;top:auto;bottom:var(--bottom);transform:translateX(-50%)!important;
+    max-width:min(var(--space),360px);padding-block:.45rem;
+  }
+}
+@media (pointer:coarse) and (orientation:landscape) {
+  .cover-tools {left:var(--left);pointer-events:none;}
+  .cover-tools > * {pointer-events:auto;}
+  #project-github {margin-right:auto;}
+  #street-map {width:clamp(140px,24vw,200px);}
+  #street-map .chart-key {display:none;}
+  #walk-stick {bottom:calc(var(--bottom) + clamp(8px,5vh,36px));}
+  #touch-tip {max-width:calc(var(--space) - 2 * var(--stick) - 82px);font-size:.91rem;}
+  #cinema .film-ui #film-look {left:var(--left);top:calc(var(--top) + 54px);right:auto;}
+  #guide-card {right:var(--right);max-height:calc(var(--room) - var(--rail));}
+  #guide-way {top:var(--top);right:var(--right);}
+}
+@media (pointer:coarse) and (max-width:370px) {
+  .cover-tools :is(a,button) {padding-inline:.62em;}
+  #walk-menu :is(#walk-hour,#hud-switch,button) {font-size:.92rem;gap:.36em;padding-inline:.48em;}
+  #touch-tip {font-size:.875rem;}
+}
+@media (pointer:coarse) and (orientation:landscape) and (max-width:740px) {
+  #intro-sound {min-width:44px;}
+  #intro-sound span {position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;}
+  .cover-foot>span {display:none;}
+  .cover-foot {justify-content:center;}
+}
+@media (pointer:coarse) and (orientation:landscape) and (max-height:530px) {
+  .cover-tools :is(a,button) {padding-inline:.6em;}
+  .cover-heading {top:max(var(--top),4vh);width:min(54vh,calc(var(--space) - 222px));}
+  .cover-actions {bottom:63px;}
+  #choices {max-width:100%;gap:10px;}
+  #choices button {min-width:0;font-size:min(2.9vw,17px);padding-inline:.74em;}
+  .cover-foot {font-size:14px;}
+}

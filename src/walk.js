@@ -16,7 +16,7 @@ const DOWN = new Vector3(0, -1, 0);
 const UP = new Vector3(0, 1, 0);
 const HEEL_ANGLES = [0, -Math.PI / 4, Math.PI / 4, -Math.PI / 2, Math.PI / 2];
 const MOVEMENT_KEYS = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD']);
-const OTHER_KEYS = new Set(['ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowRight', 'ShiftLeft', 'ShiftRight', 'KeyC']);
+const OTHER_KEYS = new Set(['ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowRight', 'ShiftLeft', 'ShiftRight']);
 
 export class WalkSurface {
   constructor(collisionGraph, allowed = null) {
@@ -283,14 +283,13 @@ export class Walker {
     const before = this.feet();
     const move = this.direction;
     if (this.path) this.routeMotion(before,dt,baseSpeed);
-    view.aim(dt,keys.has('KeyC'));
-    const stance = 1 - .58 * view.crouch;
+    view.aim(dt);
     if (this.path) {
       // Ease changes in speed along the actual direction of the path.
-      const speed = MathUtils.damp(this.velocity.length(), move.length()*stance, 10, dt);
+      const speed = MathUtils.damp(this.velocity.length(), move.length(), 10, dt);
       this.velocity.copy(move).setLength(Math.min(speed, move.length()*1.25));
     } else {
-      move.set(right, 0, -forward).clampLength(0, 1).applyAxisAngle(UP, view.angle).multiplyScalar(baseSpeed*stance);
+      move.set(right, 0, -forward).clampLength(0, 1).applyAxisAngle(UP, view.angle).multiplyScalar(baseSpeed);
       const rate = move.lengthSq() ? 10 : 14;
       this.velocity.lerp(move, 1 - Math.exp(-rate*dt));
       if (!move.lengthSq() && this.velocity.lengthSq() < 1e-20) this.velocity.set(0,0,0);

@@ -114,7 +114,6 @@
 @media(pointer:coarse) {
   #walk-hour kbd {display:none;}
   #walk-hour {padding-inline:.72rem;}
-  .viewer:has(.drawer:not([hidden]),#look-panel:not([hidden])) #walk-hour {display:none;}
   .viewer:has(#hour-panel:not([hidden])) #touch-walk {visibility:hidden;}
 }
 @media(pointer:coarse) and (max-width:690px) {

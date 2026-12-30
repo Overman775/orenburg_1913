@@ -76,7 +76,6 @@ p, h1, h2, h3 { margin: 0; }
 #walk-button[data-free=true] { background:#ffffff09; color:var(--gold); font-weight:500; border-color:var(--line); }
 #walk-button[data-free=true]:hover { background:#fff1d523; }
 #walk-button { margin-left:4px; }
-#touch-crouch[aria-pressed=true] { color:var(--gold); border-color:var(--gold); }
 .viewer[data-locked=true] .toolbar { opacity:0; }
 .viewer[data-locked=true]:has(.drawer:not([hidden])) .toolbar { opacity:1; }
 .statusbar { position:absolute; inset:auto 0 var(--inset); display:grid; justify-items:center; pointer-events:none; }
@@ -174,12 +173,11 @@ input[type=checkbox] { height:16px; width:16px; cursor:pointer; }
 #touch-walk, .touch-hint { display:none; }
 @media (any-pointer:coarse) {
   .viewer:not(.clean)[data-ready="true"] #touch-walk { display:block; }
-  .viewer .drawer:not([hidden]) ~ #touch-walk, .viewer #performance-panel:not([hidden]) ~ #touch-walk { display:none; }
-  #walk-stick, #touch-crouch { position:absolute; touch-action:none; user-select:none; -webkit-user-select:none; }
+  .viewer .drawer:not([hidden]) ~ #touch-walk { display:none; }
+  #walk-stick { position:absolute; touch-action:none; user-select:none; -webkit-user-select:none; }
   #walk-stick { left:1.25rem; bottom:max(1.5rem,5vh); width:clamp(5rem,20vmin,7.5rem); aspect-ratio:1;
     border-radius:50%; border:1px solid #fff9; background:#101a1559; display:grid; place-items:center; }
   #walk-stick span { width:32%; aspect-ratio:1; background:#fffc; border-radius:50%; pointer-events:none; }
-  #touch-crouch { right:1.25rem; bottom:max(1.5rem,5vh); font-size:.81rem; background:#162019af; }
 }
 
 

@@ -8,9 +8,11 @@ It’s the summer of 1913. A horse-drawn carriage passes Gostiny Dvor. Cameras l
 
 I used photographs, postcards and maps of Orenburg to reconstruct the street. Some shop signs and interiors are my interpretation of details that are hard to see in the photographs. The place cards include notes and links to historical sources.
 
-Use a browser with WebGPU and hardware acceleration enabled. The first visit downloads the 3D models and textures.
+Use a browser with WebGPU and hardware acceleration enabled. The opening screen loads the models, textures, street sounds and narration. Tap “Со звуком” before entering to start muted.
 
-**Controls.** Use `WASD` to walk and the mouse to look around. Hold `Shift` to run. Press `N` for the map or `E` near a gold marker to hear its story.
+**On a phone**, use the stick on the left to walk and swipe on the right to look around. Both gestures work at once. Tap a gold marker to hear its story. The gear below the map opens settings, including fullscreen mode.
+
+**On a computer**, use `WASD` to walk and the mouse to look around. Hold `Shift` to run. Press `N` for the map, `E` near a gold marker to hear its story or `F` to toggle fullscreen mode.
 
 ## Run locally
 
@@ -30,7 +32,7 @@ Open [127.0.0.1:4175](http://127.0.0.1:4175/). Vite reloads the page when you ch
 | `npm run build` | Build the static site in `dist/` |
 | `npm run preview` | Serve the latest build locally |
 | `npm run check` | Lint, test, build and check the published files |
-| `npm run verify` | Also open the build in Chrome with Playwright and exercise both modes |
+| `npm run verify` | Also open the build in Chrome with Playwright and exercise both modes on desktop and in touch emulation |
 
 The models were created in Blender. This repository contains the Three.js application and optimized scene assets. See the [project layout and publishing guide](CONTRIBUTING.md).
 

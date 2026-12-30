@@ -1,0 +1,132 @@
+/* global window, document */
+import assert from 'node:assert/strict';
+
+// Chromium touch emulation against the production entry, with no QA camera
+// overrides. The arrow on the live street plan reports position and heading.
+export async function checkMobile(browser,url,observeAudio) {
+  const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1,
+    hasTouch:true,isMobile:true,locale:'ru-RU'});
+  page.setDefaultTimeout(12000);
+  const errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  page.on('response',r=>{if(r.status()>=400)errors.push(r.status()+' '+r.url());});
+  const id=name=>page.locator('#'+name);
+  const tap=name=>id(name).tap();
+  const cdp=await page.context().newCDPSession(page);
+  const touch=(type,...touchPoints)=>cdp.send('Input.dispatchTouchEvent',{type:'touch'+type,touchPoints});
+  const pose=()=>page.locator('#street-map .traveller').evaluate(node=>
+    node.getAttribute('transform').match(/-?[\d.]+/g).map(Number));
+  const distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+  const inside=async(name)=>{
+    await id(name).waitFor({state:'visible'});
+    const box=await id(name).boundingBox();
+    const {width,height}=page.viewportSize();
+    const [top,right,bottom,left]=width<height?[44,0,32,0]:[0,44,21,44];
+    assert.ok(box && box.x>=left && box.y>=top && box.x+box.width<=width-right+.1 &&
+      box.y+box.height<=height-bottom+.1,name+' overlaps a safe area '+JSON.stringify(box));
+    return box;
+  };
+  async function swipe(x,y,dx,dy) {
+    const finger={x,y,id:7};
+    await touch('Start',finger);
+    for(let i=1;i<=9;i++)await touch('Move',{...finger,x:x+dx*i/9,y:y+dy*i/9});
+    await touch('End');
+  }
+  async function twoThumbs(cancel) {
+    const stick=await inside('walk-stick');
+    const {width,height}=page.viewportSize();
+    const a={x:stick.x+stick.width/2,y:stick.y+stick.height/2,id:1};
+    const b={x:width*.72,y:height*.65,id:2};
+    const forward={...a,y:a.y-44};
+    const start=await pose();
+    await touch('Start',a);
+    await touch('Start',a,b);
+    for(let j=1;j<=5;j++)await touch('Move',forward,{...b,x:b.x-19*j,y:b.y+2*j});
+    await page.waitForTimeout(370);
+    const moving=await pose();
+    assert.ok(distance(start,moving)>.22,'No movement with two fingers');
+    assert.ok(Math.abs(start[2]-moving[2])>10,'No simultaneous turn');
+    await touch(cancel?'Cancel':'End');
+    await page.waitForTimeout(380);
+    const end=await pose();
+    await page.waitForTimeout(260);
+    assert.ok(distance(end,await pose())<.045,'Movement stuck after touch');
+    assert.equal(await id('walk-stick').evaluate(n=>n.classList.contains('held')),false);
+    assert.equal(await page.evaluate(()=>document.pointerLockElement),null);
+  }
+  await observeAudio(page);
+  await page.goto(url,{waitUntil:'domcontentloaded',timeout:90000});
+  await page.locator('#viewer[data-ready]').waitFor({state:'attached',timeout:180000});
+  assert.equal(await id('viewer').getAttribute('data-ready'),'true');
+  await page.addStyleTag({content:`
+    @media(orientation:portrait){:root {--safe-t:44px;--safe-b:32px;}}
+    @media(orientation:landscape){:root {--safe-l:44px;--safe-r:44px;--safe-b:21px;}}`});
+  await inside('intro-fullscreen');
+  await tap('intro-sound');
+  await tap('choose-walk');
+  await id('street-map').waitFor();
+  assert.equal(await page.evaluate(()=>window.audioCheck.live),0,'Muted entry must stay silent');
+  assert.equal(await id('navigation-hint').isVisible(),false);
+  assert.equal(await id('touch-crouch').count(),0);
+  const map=await inside('street-map'), gear=await inside('help-button');
+  assert.ok(map.y+map.height<gear.y);
+  const hint=await inside('touch-tip'), base=await inside('walk-stick');
+  assert.ok(hint.y>base.y+base.height && 844-hint.y-hint.height<=50);
+  await swipe(201,459,171,0);
+  await id('place-prompt').waitFor();
+  const tip=await inside('place-prompt');
+  assert.ok(tip.y>base.y+base.height && 844-tip.y-tip.height<=50);
+  assert.equal(await id('touch-tip').isVisible(),false);
+  await tap('place-prompt');
+  await inside('place-card');
+  assert.equal(await page.evaluate(()=>window.audioCheck.starts),0);
+  await tap('place-close');
+  // The very first tap after a fast pan must activate the control.
+  await swipe(340,459,-171,0);
+  await tap('help-button');
+  await inside('help');
+  assert.equal(await page.locator('.keys').isVisible(),false);
+  assert.equal(await id('walk-stick').isVisible(),false);
+  await tap('sound-button');
+  await page.waitForFunction(()=>window.audioCheck.starts>0);
+  await tap('fullscreen');
+  await page.waitForFunction(()=>document.fullscreenElement?.id==='viewer');
+  await tap('fullscreen');
+  await page.waitForFunction(()=>!document.fullscreenElement);
+  await tap('walk-hour');
+  await inside('hour-panel');
+  await page.locator('#hour-panel [data-hour=morning]').tap();
+  await id('street-map').waitFor();
+  await tap('street-map');
+  await inside('large-plan');
+  await swipe(245,635,0,-233);
+  await page.waitForFunction(()=>document.querySelector('#large-plan').scrollTop>0);
+  await tap('plan-close');
+  await id('street-map').waitFor();
+  await twoThumbs(true);
+  await page.setViewportSize({width:844,height:390});
+  await id('walk-stick').waitFor();
+  const wide=await inside('touch-tip'), ring=await inside('walk-stick');
+  assert.ok(ring.x+ring.width<wide.x);
+  await twoThumbs(false);
+  await tap('street-map');
+  await inside('large-plan');
+  await page.locator('[data-waypoint="garden"]').tap();
+  await id('street-map').waitFor();
+  await tap('help-button');
+  await inside('help');
+  await swipe(626,280,0,-165);
+  await page.waitForFunction(()=>document.getElementById('help').scrollTop>0);
+  await tap('movie-button');
+  await inside('film-fullscreen');
+  await tap('film-next');
+  await id('guide-read').waitFor();
+  await tap('guide-read');
+  await inside('place-card');
+  await tap('place-close');
+  await tap('take-over');
+  await id('walk-stick').waitFor();
+  assert.deepEqual(errors,[]);
+  await page.close();
+  console.log('Chrome touch emulation · portrait, landscape, safe areas, simultaneous gestures, cancel, map, menu, silent entry, fullscreen and tour OK');
+}

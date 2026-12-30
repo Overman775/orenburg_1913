@@ -3,8 +3,8 @@ import { shots, filmDuration, filmFrame, formatTime, positionFilmCamera } from '
 import { guideDeck } from './guide-deck.js';
 import { Vector3 } from 'three';
 
-// This preference is usable while the street loads. Creating the audio
-// context and requesting audio files still wait for entry into a mode.
+// Changing this preference never starts playback. Only entering a mode
+// connects the preloaded clips to the speakers.
 export function prepareIntroSound(button) {
   let audible = Boolean(window.AudioContext), chosen = false;
   function display() {
@@ -65,7 +65,6 @@ export function installPresentation({el, camera, playback, sound, introSound, ma
   el['home-button'].disabled = false;
   el['movie-button'].hidden = false;
   el['film-sound'].hidden = !sound;
-  el['film-fullscreen'].hidden = !document.fullscreenEnabled;
 
   function mode(name) {
     resetImage?.('mode');
@@ -207,7 +206,6 @@ export function installPresentation({el, camera, playback, sound, introSound, ma
   el['movie-button'].addEventListener('click',film);
   el['film-home'].addEventListener('click',home);
   el['take-over'].addEventListener('click',()=>walk(true));
-  el['film-fullscreen'].addEventListener('click',fullscreen);
   el['film-prev'].addEventListener('click',()=>jump(deck.visit(elapsed,-1)));
   el['film-next'].addEventListener('click',()=>jump(deck.visit(elapsed,1)));
   play.addEventListener('click',togglePlay);

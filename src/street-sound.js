@@ -1,4 +1,5 @@
 import { citySound111 } from './city111.js';
+import lengths from './guide-times105.json' with {type:'json'};
 import { installNarrator } from './narration.js';
 import { MathUtils, Vector3 } from 'three';
 import { localCoordinates } from './coordinates.js';
@@ -45,7 +46,38 @@ export function carriageLevel(distance, speed) {
     * MathUtils.smoothstep(speed, .04, 1.0);
 }
 
-export function installSound({ el, walker, metadata, world, announce }) {
+async function fetchClip(path, signal) {
+  const response = await fetch('./sounds/'+path, {signal});
+  if (!response.ok) throw new Error('Sound unavailable: '+path);
+  return response.arrayBuffer();
+}
+
+// Offline decoding has no audio output. On platforms without an offline
+// decoder keep the bytes and let the first user gesture create the live bus.
+export async function prepareSounds(buffers, city, report) {
+  const paths = ['steps.wav','street.mp3','carriage.mp3','people.wav',
+    ...(city ? ['city111.mp3'] : []), ...Object.keys(lengths).map(id=>'guide/'+id+'.mp3')];
+  const deadline = new AbortController();
+  const timer = setTimeout(()=>deadline.abort(), 25000);
+  let decoder, done=0;
+  try { decoder = new OfflineAudioContext(1,1,44100); } catch { /* defer decoding */ }
+  const total=paths.length;
+  report(0,total);
+  async function worker() {
+    while (paths.length) {
+      const path=paths.shift();
+      try {
+        const bytes=await fetchClip(path,deadline.signal);
+        buffers.set(path,decoder ? await decoder.decodeAudioData(bytes) : bytes);
+      } catch { /* A missing clip can be retried on demand without blocking the street. */ }
+      report(++done,total);
+    }
+  }
+  try { await Promise.all([worker(),worker(),worker()]); }
+  finally { clearTimeout(timer); }
+}
+
+export function installSound({ el, walker, metadata, world, announce, buffers }) {
   const button = el['sound-button'];
   const volume = el['sound-level'];
   const underfoot = walkingSurfaces(world.walkBounds??metadata.bounds,world.ground?.plan.beds);
@@ -75,10 +107,12 @@ export function installSound({ el, walker, metadata, world, announce }) {
   function label() {
     for (const trigger of [button, el['film-sound']]) {
       trigger.setAttribute('aria-pressed',String(enabled));
-      trigger.ariaLabel = trigger.title = (enabled ? 'Выключить' : 'Включить') + ' звуки улицы (M)';
+      trigger.ariaLabel = (enabled ? 'Выключить' : 'Включить') + ' звуки улицы';
+      trigger.title = trigger.ariaLabel + (matchMedia('(pointer:coarse)').matches ? '' : ' (M)');
     }
-    el['sound-note'].textContent = failure ? 'Звук недоступен. Нажмите M, чтобы повторить.' :
-      enabled ? (street ? 'Звук включён · M' : 'Подготовка звука…') : 'Включить звук можно кнопкой M или значком динамика.';
+    button.querySelector('span').textContent = enabled ? 'Звук вкл.' : 'Звук выкл.';
+    el['sound-note'].textContent = failure ? 'Звук недоступен. Нажмите на динамик, чтобы повторить.' :
+      enabled ? (street ? 'Звуки улицы включены' : 'Подготовка звука…') : 'Нажмите на динамик, чтобы включить звуки улицы.';
   }
   function fade() {
     if (!context) return;
@@ -103,9 +137,12 @@ export function installSound({ el, walker, metadata, world, announce }) {
     announce('Не удалось воспроизвести звуки. Прогулка продолжается.');
   }
   async function decode(path) {
-    const response = await fetch('./sounds/'+path);
-    if (!response.ok) throw new Error('Sound unavailable');
-    return context.decodeAudioData(await response.arrayBuffer());
+    const prepared=buffers.get(path);
+    if (prepared && !(prepared instanceof ArrayBuffer)) return prepared;
+    buffers.delete(path);
+    const buffer=await context.decodeAudioData(prepared ?? await fetchClip(path,AbortSignal.timeout(25000)));
+    buffers.set(path,buffer);
+    return buffer;
   }
   function loop(buffer, gain, pan) {
     const source = context.createBufferSource();

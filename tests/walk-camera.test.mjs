@@ -61,17 +61,15 @@ test('Длина диагонального шага, разгон до бега
   assert.equal(w.keys.size,0);
 });
 
-test('Приседание меняет рост и длину шага, не перемещая стопы по вертикали',()=>{
+test('C не меняет высоту взгляда, скорость и длину шага',()=>{
   const w=subject();
-  w.key('KeyC',true);w.key('KeyW',true);
+  assert.equal(w.key('KeyC',true),false);
+  w.key('KeyW',true);
   frames(w,120);
   near(w.feet().y,0);
-  near(w.view.speed,.42*WALK_SPEED);
-  near(w.view.stride,.92*.62);
-  near(w.view.height,.96,.02);
-  w.key('KeyC',false);w.key('KeyW',false);
-  frames(w,120);
-  near(w.view.height,EYE_HEIGHT,.004);
+  near(w.view.speed,WALK_SPEED);
+  near(w.view.stride,.92);
+  near(w.view.height,EYE_HEIGHT,.04);
 });
 
 test('Отключение движения головы не влияет на след ног, поворот и ритм шагов',()=>{
@@ -143,13 +141,11 @@ test('Бег на редких и нерегулярных кадрах прох
   }
 });
 
-test('Shift и C не прерывают автопрогулку. Клавиша ходьбы передаёт управление на месте',()=>{
+test('Shift не прерывает автопрогулку. Клавиша ходьбы передаёт управление на месте',()=>{
   const w=subject();w.follow([fromLocal(25,0,0)]);
   w.key('ShiftLeft',true);frames(w,90);
   near(w.view.speed,RUN_SPEED,.0001);
-  w.key('KeyC',true);frames(w,100);
   assert.ok(w.path);
-  near(w.view.speed,.42*RUN_SPEED,.0001);
   const p=w.feet();w.key('KeyA',true);
   near(w.feet().distanceTo(p),0);assert.equal(w.pathResult,'interrupted');
   w.stop();frames(w,40);near(w.feet().distanceTo(p),0);

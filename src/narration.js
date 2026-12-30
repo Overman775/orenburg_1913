@@ -20,7 +20,6 @@ export function installNarrator({el,bus,decode,duck,announce}){
     if(!Object.hasOwn(lengths,id))return null;
     const item={buffer:null,failed:false};
     clips.set(id,item);
-    if(clips.size>3)clips.delete(clips.keys().next().value);
     decode('guide/'+id+'.mp3').then(buffer=>{
       item.buffer=buffer;
       if(book?.id===id){sync();refresh();}

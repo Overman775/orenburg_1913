@@ -33,7 +33,7 @@ export class WalkCamera {
     this.pitch = this.targetPitch = this.angles.x;
     this.ground = floor;
     this.height = EYE_HEIGHT;
-    this.clock = this.sway = this.roll = this.crouch = 0;
+    this.clock = this.sway = this.roll = 0;
     this.turn = this.pivot = this.running = this.weight = 0;
     this.phase = PI / 2;
     this.stride = STEP_LENGTH;
@@ -47,10 +47,9 @@ export class WalkCamera {
     if (dy) this.targetPitch = clamp(this.targetPitch - clamp(dy, -350, 350) * MOUSE_GAIN, -.946, .554);
   }
 
-  aim(dt, low) {
+  aim(dt) {
     this.angle = damp(this.angle, this.targetAngle, 26, dt);
     this.pitch = damp(this.pitch, this.targetPitch, 25, dt);
-    this.crouch = damp(this.crouch, Number(low), 10, dt);
   }
 
   steer(dt, motion) {
@@ -74,7 +73,7 @@ export class WalkCamera {
     this.weight = damp(this.weight, Math.min(1, this.speed / WALK_SPEED), 14, dt);
     this.running = damp(this.running, smoothstep(this.speed, WALK_SPEED, RUN_SPEED),
       10 - 9.5 * Math.abs(this.turn), dt);
-    this.stride = (STEP_LENGTH + .27 * this.running) * (1 - .38 * this.crouch);
+    this.stride = STEP_LENGTH + .27 * this.running;
     if (this.weight < .001 && this.pivot < .001 && Math.abs(this.turn) < .001) {
       this.weight = this.running = this.pivot = this.turn = 0;
       this.phase = PI / 2;
@@ -100,7 +99,7 @@ export class WalkCamera {
     // A stair riser changes the support plane instantly. Ease only that plane,
     // leaving the higher-frequency displacement of the eye intact.
     this.ground = damp(this.ground, feet.y, 16, dt);
-    const eye = EYE_HEIGHT - .603 * this.crouch + .026 * bounce + .004 * heel + breathing;
+    const eye = EYE_HEIGHT + .026 * bounce + .004 * heel + breathing;
     this.height = damp(this.height, eye, 39, dt);
     const bank = clamp((this.angle - this.targetAngle) * .087, -.048, .048) - .013 * lateral;
     this.roll = damp(this.roll, strength * bank - .014 * shift, 12, dt);
@@ -115,7 +114,7 @@ export class WalkCamera {
 
   stats() {
     return { speed:this.speed, stride:this.stride, phase:this.phase, weight:this.weight, running:this.running,
-      angle:this.angle, pitch:this.pitch, height:this.height, crouch:this.crouch, roll:this.camera.rotation.z,
+      angle:this.angle, pitch:this.pitch, height:this.height, roll:this.camera.rotation.z,
       sway:this.sway, ground:this.ground, bob:this.bob };
   }
 }

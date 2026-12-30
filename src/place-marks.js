@@ -8,7 +8,7 @@ import {createAlbum} from './album.js';
 // The projection uses the stable (unjittered) camera axes for very small dots.
 const reach=16;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const movement=/^(Key[WASDC]|ShiftLeft|ShiftRight|Arrow(Left|Right|Up|Down))$/;
+const movement=/^(Key[WASD]|ShiftLeft|ShiftRight|Arrow(Left|Right|Up|Down))$/;
 
 export function installPlaces({el,metadata,world,walker,guide,allowed,release,sync,announce}){
   const camera=world.camera;

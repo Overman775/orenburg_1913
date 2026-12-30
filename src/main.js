@@ -21,7 +21,8 @@ import { ScenePlayback } from './playback.js';
 import { EYE_HEIGHT, Walker, WalkSurface, walkFov } from './walk.js';
 import { bindWalkOptions } from './walk-input.js';
 import { changeLight,readHour } from './light-periods.js';
-import { installSound } from './street-sound.js';
+import { installSound, prepareSounds } from './street-sound.js';
+import { setupFullscreen, setupWalkMenu } from './controls.js';
 import { readJSON, World } from './world.js';
 import { AdaptiveScale, displayScale, performancePanel, selectQuality } from './quality.js';
 import { OpticsState, readLook } from './optics-state.js';
@@ -58,17 +59,21 @@ let presentation, imageControls;
 let failed=false;
 let hudHidden=false;
 let marks;
+const placeHud=setupWalkMenu(el);
+const fullscreen=setupFullscreen(el,()=>resetTouch?.());
 
 el.viewer.classList.toggle('clean', clean);
 el.retry.addEventListener('click', () => location.reload());
 
 function drawer(name = null) {
+  if(name)resetTouch?.();
   if(name||marks?.reading)marks?.reset();
   for (const id of drawers) {
     const open = id === name && el[id].hidden;
     el[id].hidden = !open;
     el[`${id}-button`].setAttribute('aria-expanded', String(open));
   }
+  if(name && !el[name].hidden)el[name].scrollTop=0;
   if (!el.history.hidden) history?.draw();
 }
 
@@ -79,6 +84,7 @@ function setHudHidden(value,focus=false) {
   const control=el['hud-switch'];
   const label=hudHidden?'Показать интерфейс':'Скрыть интерфейс';
   el.viewer.classList.toggle('hud-off',hudHidden);
+  placeHud();
   control.querySelector('span').textContent=label;
   control.setAttribute('aria-label',label);
   control.title=label+' (H)';
@@ -105,10 +111,14 @@ for (const close of document.querySelectorAll('[data-close]')) close.addEventLis
   el.scene.focus({preventScroll:true});
 });
 
+let sceneProgress=0, audioProgress=0, audioDetail='';
 function progress(amount, detail) {
   if(failed)return;
   const bar = el['load-progress'];
-  bar.value = Math.max(bar.value, Math.min(amount, 1));
+  sceneProgress=Math.max(sceneProgress,amount);
+  // The two tasks run concurrently. Only the final ready state reaches 100%.
+  bar.value = amount===1 ? 1 : Math.min(.995, .92*sceneProgress + .08*audioProgress);
+  if (sceneProgress===.99 && audioProgress<1) detail=audioDetail;
   el['load-percent'].textContent = Math.floor(bar.value*100) + '%';
   if (detail) el['loading-detail'].textContent = detail;
 }
@@ -160,9 +170,6 @@ function syncWalkUI() {
   el.autowalk.textContent = auto ? 'Остановить автопрогулку' : 'Начать автопрогулку';
   el.reset.hidden = !navigating;
   el['touch-walk'].hidden = !navigating || locked;
-  const low = walker?.keys.has('KeyC') ?? false;
-  el['touch-crouch'].setAttribute('aria-pressed', String(low));
-  el['touch-crouch'].textContent = low ? 'Встать' : 'Присесть';
 }
 
 function resize() {
@@ -252,7 +259,7 @@ function lock(event) {
   walker.stop();
   if (el.history.hidden) drawer();
   el.scene.focus({ preventScroll: true });
-  if (event?.pointerType === 'touch') { syncWalkUI(); return; }
+  if (event?.pointerType === 'touch' || matchMedia('(pointer:coarse)').matches) { syncWalkUI(); return; }
   const requested = el.scene.requestPointerLock?.();
   requested?.catch(() => announce('Захват курсора недоступен в этом окне. Ходьба с клавиатуры доступна.'));
   syncWalkUI();
@@ -267,12 +274,6 @@ function reset() {
   dirty = true;
   syncWalkUI();
   announce('Вы вернулись в безопасную точку.');
-}
-
-function fullscreen() {
-  if (!document.fullscreenEnabled) return;
-  (document.fullscreenElement ? document.exitFullscreen() : el.viewer.requestFullscreen())
-    .catch(() => announce('Полноэкранный режим недоступен.'));
 }
 
 function handleKeyboard(event, pressed) {
@@ -298,7 +299,7 @@ function handleKeyboard(event, pressed) {
     !(event.target instanceof HTMLInputElement)) {
     if (event.code === 'KeyP' && !hudHidden) { panel?.toggle(); return; }
     if (event.code === 'KeyM') { sound?.toggle(); return; }
-    if (event.code === 'KeyF' && document.fullscreenEnabled) {
+    if (event.code === 'KeyF') {
       fullscreen();
       return;
     }
@@ -306,8 +307,8 @@ function handleKeyboard(event, pressed) {
   if (!navigating || !walker || (pressed && event.repeat)) return;
   if (pressed && (event.target instanceof HTMLInputElement || event.target instanceof HTMLSelectElement ||
       event.altKey || event.metaKey || event.ctrlKey)) return;
-  if (pressed && (document.activeElement === document.body || document.activeElement === el['sound-button']) && drawers.every(name => el[name].hidden)
-    && /^(Key[WASDC]|Arrow(Up|Down|Left|Right)|Shift(Left|Right))$/.test(event.code)) {
+  if (pressed && (document.activeElement === document.body || document.activeElement === el['sound-button'] || document.activeElement === el.fullscreen) && drawers.every(name => el[name].hidden)
+    && /^(Key[WASD]|Arrow(Up|Down|Left|Right)|Shift(Left|Right))$/.test(event.code)) {
     el.scene.focus({preventScroll:true});
   }
   const sceneFocused = document.activeElement === el.scene || document.pointerLockElement === el.scene;
@@ -492,12 +493,6 @@ function setupNavigation(profile, metadata, cameras) {
 
 function registerInput() {
   window.addEventListener('resize', resize);
-  el.fullscreen.hidden = !document.fullscreenEnabled;
-  el.fullscreen.addEventListener('click',fullscreen);
-  document.addEventListener('fullscreenchange',()=>{
-    const title = document.fullscreenElement ? 'Выйти из полноэкранного режима' : 'Во весь экран';
-    el.fullscreen.textContent = el['film-fullscreen'].ariaLabel = el['film-fullscreen'].title = title;
-  });
   const header = el.viewer.querySelector('.toolbar');
   const updateDrawer = () => {
     const bottom = header.querySelector('.actions').getBoundingClientRect().bottom;
@@ -552,7 +547,7 @@ function registerInput() {
       const x = (event.clientX - limits.left) * 2 / limits.width - 1;
       const y = 1 - (event.clientY - limits.top) * 2 / limits.height;
       history.select(locked ? 0 : x, locked ? 0 : y);
-    } else if (event.pointerType !== 'touch' && navigating && !document.pointerLockElement) lock(event);
+    } else if (event.pointerType !== 'touch' && !matchMedia('(pointer:coarse)').matches && navigating && !document.pointerLockElement) lock(event);
   });
 }
 
@@ -1004,6 +999,15 @@ async function boot() {
   const smallDevice=navigator.deviceMemory<=4||(navigator.hardwareConcurrency??8)<=4;
   graphics = selectQuality(sourceProfile,options.get('quality'),{smallDevice});
   const profile = graphics.profile;
+  const buffers=new Map();
+  const soundReady=graphics.enabled && !clean && window.AudioContext
+    ? prepareSounds(buffers, options.get('city')!=='0', (done,total)=>{
+      audioProgress=done/total;
+      audioDetail='Готовим звук · '+done+' из '+total;
+      progress(sceneProgress,sceneProgress<.1 ? audioDetail : undefined);
+    })
+    : null;
+  if(!soundReady)audioProgress=1;
   if (graphics.enabled && graphics.mode === 'auto' && !(requestedDpr>0)) automatic = new AdaptiveScale();
   if (key !== 'b01') el.subtitle.textContent = profile.title;
   progress(.04, 'Загружаем улицу');
@@ -1121,7 +1125,7 @@ async function boot() {
     api,forms:await api.loadWings111(world.loader),
   })).catch(()=>null):null;
   const [,summer]=await Promise.all([world.load(metadata, (part) => {
-    if (typeof part === 'string') progress(Math.min(.9,el['load-progress'].value+.09),part);
+    if (typeof part === 'string') progress(Math.min(.9,sceneProgress+.09),part);
     else progress(.1+.62*part, part >= 1 ? 'Готовим фасады и витрины' : 'Загружаем улицу');
   }, motion, glass, diffuse, mark), season, parallel && loadTone()]);
   if (!parallel) await loadTone();
@@ -1188,10 +1192,13 @@ async function boot() {
     viewCamera(initialCamera);
   }
   if (walker) {
-    resetTouch = bindWalkOptions(el,walker,syncWalkUI,()=>{ dirty=true; },()=>navigating);
+    resetTouch = bindWalkOptions(el,walker,syncWalkUI,()=>{ dirty=true; },()=>
+      navigating && !startingEpisode && !failed && el.viewer.dataset.mode==='walk' &&
+      !document.pointerLockElement && !marks?.reading && !el['large-plan'].open &&
+      el['look-panel'].hidden && el['hour-panel'].hidden && drawers.every(id=>el[id].hidden));
     if (graphics.enabled) {
       el['volume-control'].hidden = false;
-      sound = installSound({ el, walker, world, metadata, announce });
+      sound = installSound({ el, walker, world, metadata, announce, buffers });
     }
     if(key==='b01'&&!clean)marks=installPlaces({
       guide:sound?.guide,
@@ -1202,7 +1209,7 @@ async function boot() {
   }
   const restored = setupGraphics();
   if(optics&&!clean){
-    imageControls=installImageControls({el,state:optics,storage:savedLook,summer:world.summer,hideDrawers:()=>drawer(),
+    imageControls=installImageControls({el,state:optics,storage:savedLook,summer:world.summer,hideDrawers(){resetTouch?.(); drawer();},
       initialHour:world.period,setHour(name){
         if(!changeLight(world,name))return;
         try{hourStorage?.setItem('b01:hour',name);}catch{/* session storage may be disabled */}
@@ -1215,7 +1222,7 @@ async function boot() {
   if(failed)return;
   // WebGPU pipelines depend on the actual render targets and visible
   // geometry. Submit both first views while the loading cover is opaque.
-  // This does not advance the guide or trigger the voice or album loaders.
+  // This does not advance the guide or play the prepared recordings.
   const prepareEntry=!!(precompile && !clean && key==='b01' && walker && playback && world.streetLife);
   if(prepareEntry){
     const camera=world.camera,rot=camera.quaternion.clone(),eye=camera.position.clone(),fov=camera.fov;
@@ -1257,6 +1264,9 @@ async function boot() {
     }
     mark('entryReady');
   }
+  if(failed)return;
+  if(audioProgress<1)progress(.99,audioDetail);
+  await soundReady;
   if(failed)return;
   progress(1,'Улица готова');
   mark('firstRender');
