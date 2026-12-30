@@ -20,6 +20,8 @@ https://github.com/norio/tokyo-platform/tree/66be30773d9e396975f0b93f82faf935b3d
 
 Original footsteps, street ambience and carriage effects for Оренбург 1913.
 The street soundscape combines original foley with effects generated using OpenAI Sound.
+Soft, non-verbal conversations were made with OpenAI Sound and edited for this street.
+Wheel and hoof cues are cut from the project's earlier carriage effect.
 Russian tour narration uses the Marina voice from ElevenLabs.
 https://elevenlabs.io/
 
@@ -32,6 +34,16 @@ linked from the relevant stories. Source scans are not distributed here.
 Human figures and skin maps adapted from MakeHuman Community, CC0.
 https://static.makehumancommunity.org/about/license.html
 https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html
+
+Skin shading and baked colour variations adapted from UltimateSkin by Kuhantilope, CC0.
+https://www.blendkit.com/asset-gallery-detail/c9a96dd6-bc19-412d-8c34-f534cca6a9e8/
+https://www.blendkit.com/docs/licenses/
+
+Upper-body motion adapted from Quaternius, Universal Animation Library 1 and 2,
+Standard editions, CC0 1.0. Walking paths, timing, grips and horse motion by the project.
+https://quaternius.com/packs/universalanimationlibrary.html
+https://quaternius.com/packs/universalanimationlibrary2.html
+https://creativecommons.org/publicdomain/zero/1.0/
 
 Additional plaster, paving, brick, wood and metal sources from Poly Haven, CC0.
 https://polyhaven.com/a/cobblestone_01
