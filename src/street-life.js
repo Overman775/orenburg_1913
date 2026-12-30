@@ -93,7 +93,8 @@ function gesture(actor, seconds, camera, actors) {
   const m = path.matrixWorld.elements;
   const x = m[12], z = m[14];
   const t = seconds + seed;
-  const partner = id === 'Cast_Practice' ? 'Cast_Birch' : id === 'Cast_Birch' ? 'Cast_Practice' : null;
+  const partner = actor.clock.continuous ? null :
+    id === 'Cast_Practice' ? 'Cast_Birch' : id === 'Cast_Birch' ? 'Cast_Practice' : null;
   // Look towards a companion first, then glance back at the street.
   const special = id === 'Cast_Tobacco' || id === 'Cast_Courier';
   let yaw = 0, pitch = 0;
@@ -118,10 +119,12 @@ function gesture(actor, seconds, camera, actors) {
       yaw += (.117 * clamp(side,-1,1) - yaw) * near;
     }
   }
-  const amplitude = special ? .007 : .016;
+  // Retargeted takes already include nods, direct eye contact and reading.
+  const amount = actor.clock.glance ?? 1;
+  const amplitude = (special ? .007 : .016) * amount;
   const head = bones.head;
   if (head) {
-    const bias = clamp(1 - Math.abs(head.quaternion.z) * 2.5, 0, 1);
+    const bias = amount * clamp(1 - Math.abs(head.quaternion.z) * 2.5, 0, 1);
     head.rotateZ(bias * yaw + amplitude * Math.sin(t * 1.37));
     head.rotateX(bias * pitch + amplitude * .7 * Math.sin(t * 1.69));
     if (bones.chest) bones.chest.rotateZ(.17 * bias * yaw);
@@ -155,6 +158,7 @@ export function createStreetLife(world, ride) {
     if (!team.has(id) && !walkers.actors.includes(id)) continue;
     actors.set(id, {
       footfalls:entries?.[id]?.steps,
+      talk:entries?.[id]?.talk, period:entries?.[id]?.period,
       id, path:node, clock:team.has(id) ? horse : makeClock(), seed:actors.size * 7.641,
       bones:Object.create(null), eyes:[], hems:[], meshes:[], visible:true,
     });

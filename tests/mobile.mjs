@@ -79,6 +79,15 @@ export async function checkMobile(browser,url,observeAudio) {
     @media(orientation:portrait){:root {--safe-t:44px;--safe-b:32px;}}
     @media(orientation:landscape){:root {--safe-l:44px;--safe-r:44px;--safe-b:21px;}}`});
   await locks(0);
+  for(const [width,height] of [[320,568],[844,390],[390,844]]){
+    await page.setViewportSize({width,height});
+    const site=await inside('author-site'),repo=await inside('project-github');
+    assert.ok(repo.width>=44&&repo.height>=44&&site.x+site.width<repo.x);
+    assert.equal(width-repo.x-repo.width,width>height?56:12);
+    assert.equal(height-repo.y-repo.height,width>height?31:42);
+    const choices=await inside('choices');
+    assert.ok(choices.y+choices.height<repo.y);
+  }
   await inside('intro-fullscreen');
   await tap('intro-sound');
   await tap('choose-walk');

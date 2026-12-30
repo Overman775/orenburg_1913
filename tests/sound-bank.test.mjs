@@ -24,14 +24,18 @@ test('Загрузка звука ждёт последнего декодиро
   t.after(()=>{delete globalThis.OfflineAudioContext;});
   const loading=prepareSounds(clips,true,(n,total)=>ticks.push([n,total]));
   await last.promise;
-  const count=5+Object.keys(lengths).length;
+  const count=6+Object.keys(lengths).length;
   assert.ok(ticks.at(-1)[0]<count);
   assert.equal(clips.has(final),false);
   release.resolve();
   await loading;
   assert.deepEqual(ticks,Array.from({length:count+1},(_,i)=>[i,count]));
   assert.equal(clips.size,count);
-  for(const [name,clip] of clips)assert.equal(clip.url,'./sounds/'+name);
+  assert.ok(clips.has('murmur115.mp3'));
+  for(const [name,clip] of clips){
+    const source=name==='carriage.mp3'?'carriage.mp3?v=115':name;
+    assert.equal(clip.url,'./sounds/'+source);
+  }
 });
 
 test('Без офлайн-декодера остаются байты. Сбой одного рассказа не блокирует вход',async t=>{
@@ -42,6 +46,6 @@ test('Без офлайн-декодера остаются байты. Сбой
   await prepareSounds(clips,false,(n,total)=>ticks.push(n/total));
   assert.equal(ticks.at(-1),1);
   assert.ok(!clips.has('city111.mp3') && !clips.has('guide/garden.mp3'));
-  assert.equal(clips.size,4+Object.keys(lengths).length-1);
+  assert.equal(clips.size,5+Object.keys(lengths).length-1);
   assert.ok([...clips.values()].every(bytes=>bytes.byteLength===16));
 });

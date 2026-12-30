@@ -1,3 +1,4 @@
+import { encounterSound, wheelLoopEnd } from './encounters.js';
 import { citySound111 } from './city111.js';
 import lengths from './guide-times105.json' with {type:'json'};
 import { installNarrator } from './narration.js';
@@ -47,7 +48,7 @@ export function carriageLevel(distance, speed) {
 }
 
 async function fetchClip(path, signal) {
-  const response = await fetch('./sounds/'+path, {signal});
+  const response = await fetch('./sounds/'+path+(path==='carriage.mp3'?'?v=115':''), {signal});
   if (!response.ok) throw new Error('Sound unavailable: '+path);
   return response.arrayBuffer();
 }
@@ -55,7 +56,7 @@ async function fetchClip(path, signal) {
 // Offline decoding has no audio output. On platforms without an offline
 // decoder keep the bytes and let the first user gesture create the live bus.
 export async function prepareSounds(buffers, city, report) {
-  const paths = ['steps.wav','street.mp3','carriage.mp3','people.wav',
+  const paths = ['steps.wav','street.mp3','carriage.mp3','people.wav','murmur115.mp3',
     ...(city ? ['city111.mp3'] : []), ...Object.keys(lengths).map(id=>'guide/'+id+'.mp3')];
   const deadline = new AbortController();
   const timer = setTimeout(()=>deadline.abort(), 25000);
@@ -85,7 +86,7 @@ export function installSound({ el, walker, metadata, world, announce, buffers })
   const position = new Vector3(), previous = new Vector3(), direction = new Vector3(), right = new Vector3();
   const emitted = { stone:0, wood:0, earth:0 };
   const lastSlot = { stone:-1, wood:-1, earth:-1 };
-  let context, master, steps, street, passing, people, city, loading;
+  let context, master, steps, street, passing, people, city, encounters, loading;
   let enabled = false, active = !document.hidden, moving = false, paused = false;
   let lastTime = null, separation = null, level = 0, nextUpdate = 0, failure = false;
   let stopTimer, mix, voice, speaking=false;
@@ -118,7 +119,7 @@ export function installSound({ el, walker, metadata, world, announce, buffers })
     if (!context) return;
     clearTimeout(stopTimer);
     const listening = enabled && active && !paused;
-    if(!listening)city?.reset();
+    if(!listening){city?.reset();encounters?.reset();}
     if (listening || (speaking && active)) {
       if (context.state !== 'running') context.resume().catch(failed);
     } else {
@@ -144,13 +145,14 @@ export function installSound({ el, walker, metadata, world, announce, buffers })
     buffers.set(path,buffer);
     return buffer;
   }
-  function loop(buffer, gain, pan) {
+  function loop(buffer, gain, pan, end=0) {
     const source = context.createBufferSource();
     const weight = context.createGain();
     const stereo = pan ? context.createStereoPanner() : null;
     weight.gain.value = gain;
     source.buffer = buffer;
     source.loop = true;
+    if(end)source.loopEnd=end;
     source.connect(weight);
     if (stereo) weight.connect(stereo).connect(master);
     else weight.connect(master);
@@ -158,8 +160,9 @@ export function installSound({ el, walker, metadata, world, announce, buffers })
     return { source, weight, stereo };
   }
   async function load() {
-    const [clips, air, wheels, footwear, ambience] = await Promise.all([decode('steps.wav'),decode('street.mp3'),
+    const [clips, air, wheels, footwear, walla, ambience] = await Promise.all([decode('steps.wav'),decode('street.mp3'),
       horse ? decode('carriage.mp3') : null, world.streetLife ? decode('people.wav') : null,
+      world.streetLife ? decode('murmur115.mp3').catch(()=>null) : null,
       new URLSearchParams(location.search).get('city')==='0' ? null : decode('city111.mp3').catch(()=>null)]);
     if (clips.duration + .001 < 12*STEP_SECONDS) throw new Error('Incomplete steps');
     if (footwear && footwear.duration + .001 < 12*PASSER_SLOT) throw new Error('Incomplete footwear');
@@ -168,7 +171,8 @@ export function installSound({ el, walker, metadata, world, announce, buffers })
     street = loop(air,ambience ? .19 : .55,false);
     city = citySound111(context,master,street,ambience);
     if(!city)street.weight.gain.value=.55;
-    if (wheels) passing = loop(wheels,0,true);
+    if (wheels) passing = loop(wheels,0,true,wheelLoopEnd);
+    if (world.streetLife) encounters=encounterSound(context,master,world,wheels,walla);
   }
   function toggle() {
     enabled = !enabled;
@@ -207,6 +211,7 @@ export function installSound({ el, walker, metadata, world, announce, buffers })
     guide.tick();
     if (!enabled || !active || paused || context?.state!=='running') return;
     people?.update(world.animationTime);
+    encounters?.update(world.animationTime);
     city?.update(world.animationTime,world.camera,world.period);
     if (!passing || now < nextUpdate) return;
     nextUpdate = now + 35;
@@ -255,7 +260,7 @@ export function installSound({ el, walker, metadata, world, announce, buffers })
   return { toggle, update, capture, setPaused, step, guide, get enabled(){return enabled;}, stats: () => ({
     enabled, active, paused, guide:guide.stats(), ready:Boolean(street), state:context?.state ?? 'off', emitted:{...emitted},
     horse:Boolean(horse), separation, level, moving, pan:passing?.stereo.pan.value ?? null,
-    people:people?.stats() ?? null, city:city?.stats() ?? null,
+    people:people?.stats() ?? null, city:city?.stats() ?? null, encounters:encounters?.stats() ?? null,
     environmentGain:master?.gain.value??0,guideGain:voice?.gain.value??0,
     clips:street ? [steps.duration,street.source.buffer.duration,passing?.source.buffer.duration ?? null] : [],
   }) };

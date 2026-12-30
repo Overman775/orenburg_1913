@@ -4,6 +4,7 @@ import {chromium} from 'playwright';
 import {preview} from 'vite';
 import {checkMobile} from './mobile.mjs';
 import lengths from '../src/guide-times105.json' with {type:'json'};
+import project from '../public/project.json' with {type:'json'};
 
 // Exercise the built site under the same subdirectory as GitHub Pages.
 const external = process.env.ORENBURG_TEST_URL;
@@ -66,10 +67,21 @@ try {
   assert.equal(await el('viewer').getAttribute('data-renderer'),'webgpu');
   assert.equal(await el('project-github').getAttribute('href'),'https://github.com/Overman775/orenburg_1913');
   assert.equal(await el('author-site').getAttribute('href'),'https://alexeyzdorovykh.ru/');
-  for (const file of ['project.json','life/walk105.bin','life/ride099.bin','front109/architecture.bin','shop114/display.bin']) {
+  const repo=await el('project-github').boundingBox(),foot=await page.locator('.cover-foot').boundingBox();
+  assert.ok(Math.abs(repo.x+repo.width-foot.x-foot.width)<1 && Math.abs(repo.y+repo.height-foot.y-foot.height)<1,
+    'GitHub should be in the bottom right corner of the cover');
+  for (const file of ['project.json','life/ride099.bin','front109/architecture.bin','shop114/display.bin']) {
     assert.ok(paths.has(file), file);
   }
-  const clips=['steps.wav','street.mp3','people.wav','carriage.mp3','city111.mp3',
+  const profile=project.profiles[project.defaultProfile];
+  for (const folder of [profile.cast,profile.walk]) {
+    const {span,size}=profile.streams[folder];
+    for (let i=0; i*span<size; i++) {
+      const file=folder.slice(2)+String(i).padStart(2,'0')+'.bin';
+      assert.ok(paths.has(file), file);
+    }
+  }
+  const clips=['steps.wav','street.mp3','people.wav','carriage.mp3?v=115','murmur115.mp3','city111.mp3',
     ...Object.keys(lengths).map(id=>'guide/'+id+'.mp3')].map(f=>'sounds/'+f).sort();
   assert.deepEqual(requests.slice().sort(),clips);
   assert.deepEqual(await page.evaluate(()=>window.audioCheck),{decoded:clips.length,live:0,starts:0,whenReady:clips.length});
@@ -123,7 +135,7 @@ try {
   assert.equal(await el('walk-hour').getAttribute('data-period'),'evening');
   assert.deepEqual(requests.sort(),clips,'Prepared clips must not be fetched again');
   assert.deepEqual(errors,[]);
-  console.log('WebGPU · 16 silent preloads, sound, film, sources, walk, fullscreen, 11 stops and lighting OK · '+url);
+  console.log('WebGPU · 17 silent preloads, sound, film, sources, walk, fullscreen, 11 stops and lighting OK · '+url);
   await page.close();
   await checkMobile(browser,url,observeAudio);
 } catch(error) {

@@ -14,7 +14,7 @@ Use Node.js 24 and Git. Run `npm ci`, then `npm run dev`. The development server
 | `tests/` | Node.js tests, fixtures and a Playwright smoke test |
 | `scripts/` | Static build checks and manual GitHub Pages publishing |
 
-Numbers in asset names identify compatible parts of the same scene. The two GLBs are stored as independently compressed blocks. The manifest records their byte lengths and SHA-256 digests. See [the test reader](tests/scene.mjs) for an example of reassembling a model.
+Numbers in asset names identify compatible parts of the same scene. The street, character models and pedestrian tracks are stored as independently compressed gzip blocks. The manifest records the block size, total length and SHA-256 digest of each uncompressed stream. See [the test reader](tests/scene.mjs) for an example of reassembling and checking a stream.
 
 Keep all runtime paths relative to the document. Check changes with `npm run check`. For interactive debugging, `npm run test:watch` reruns affected tests. For a full check, `npm run verify` also opens the built site under `/orenburg_1913/` using an installed WebGPU-capable Google Chrome. The browser test covers the tour and the walk on desktop and in Chromium touch emulation. It checks silent audio preparation, simultaneous movement and turning, cancellation, the map, settings and fullscreen in both orientations. It saves no screenshots or video.
 

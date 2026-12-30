@@ -1,10 +1,34 @@
 import { readMotion } from './motion.js';
 
-export const streetPeriod = 204;
-export const rideEpoch = 183;
-// street_ride.py uses the original road, 1.452 s easing and a 1.493 m/s walk.
-const on = 183.92;
-const off = 379.2273248492967;
+import score from './ride115.json' with {type:'json'};
+
+export const streetPeriod = score.period;
+export const rideEpoch = score.epoch;
+export const coachLane = score.lane;
+const [approach, departure] = score.sections;
+const on = approach.a, off = departure.b;
+export const hotelStop = Object.freeze([approach.b,departure.a]);
+
+// One time base for the rig, wheel contact, hoof sounds and road dust.
+// Distances are evaluated on the same ease-in/out curve as the Blender take.
+export function coachMotion(seconds,out={}) {
+  const t=seconds+rideEpoch, segment=t<departure.a?approach:departure;
+  const {a,b,start,end,ramp}=segment;
+  const span=b-a;
+  const u=Math.max(0,Math.min(span,t-a)), h=Math.min(u,span-u), f=Math.min(h,ramp);
+  const cruise=(start-end)/(span-ramp);
+  const metres=cruise*(h-.5*(f+ramp/Math.PI*Math.sin(Math.PI*f/ramp)));
+  out.s=u<span*.5?start-metres:end+metres;
+  out.speed=cruise*(.5-.5*Math.cos(Math.PI*f/ramp));
+  return out;
+}
+
+// Contact stamps come directly from the constrained sole solver, including
+// two soft replants with the wheels stopped. No second procedural gait.
+export const hoofContacts=Object.entries(score.hits).flatMap(([id,hits])=>
+  hits.map(([frame,s])=>({id,frame,s,sec:frame/score.fps,
+    t:coachLane+(id.endsWith('.L')?1:-1)*(id.startsWith('hoof')?.171:.17)}))
+).sort((a,b)=>a.frame-b.frame);
 
 function ease(t) {
   t = Math.max(0, Math.min(1, t));
@@ -18,7 +42,8 @@ export function sampleRide(seconds, out = {}) {
   // Begin while moving and finish before the stop. The entire team crosses
   // the discontinuity during the same invisible interval, never in reverse.
   out.opacity = ease((t-on)/1.85) * ease((off-t)/2.05);
-  out.moving = out.opacity > 0;
+  coachMotion(out.seconds,out);
+  out.moving = out.opacity > 0 && out.speed > .001;
   return out;
 }
 
@@ -66,7 +91,7 @@ export function unpackRide(buffer, pedestrians = false) {
 }
 
 export async function loadRide() {
-  const res = await fetch('./life/ride099.bin');
+  const res = await fetch('./life/ride099.bin?v=115');
   if (!res.ok) throw new Error('Не удалось загрузить проезд экипажа');
   const stream = res.body.pipeThrough(new DecompressionStream('gzip'));
   return unpackRide(await new Response(stream).arrayBuffer());

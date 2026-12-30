@@ -5,7 +5,8 @@ import {gunzipSync} from 'node:zlib';
 import {createHash} from 'node:crypto';
 import {exercise} from './steps109.mjs';
 import {revision109} from '../src/architecture-rev.js';
-import {unpackRide,streetPeriod} from '../src/ride.js';
+import {streetPeriod} from '../src/ride.js';
+import {takes} from './character-pose.mjs';
 import {processionClocks} from '../src/procession.js';
 import {localCoordinates} from '../src/coordinates.js';
 
@@ -70,8 +71,7 @@ test('109 keeps all 17 packed pedestrian paths clear of the current walls, plant
   const {bounds,beds}=streets();
   const obstacles=bounds.filter(b=>b.kind==='wall').map(({s0,s1,t0,t1})=>[s0,s1,t0,t1]);
   for(const [,a,b,c,d]of beds)obstacles.push([a,b,c,d]);
-  const data=gunzipSync(read('../public/life/walk105.bin'));
-  const r=unpackRide(data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength),true);
+  const r=takes(true);
   const ps=processionClocks(r.procession);
   const actors=ps.actors.map(id=>({id,tr:r.tracks.find(t=>t.node===id+'.Path')}));
   assert.equal(actors.length,17);

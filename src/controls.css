@@ -29,7 +29,7 @@
   }
   .viewer {height:100dvh;}
   .cover-tools {right:var(--right);top:var(--top);}
-  .cover-tools :is(button,a) {min-height:44px;}
+  .cover-tools button,.cover-author-links a {min-width:44px;min-height:44px;}
   .cover-foot {bottom:var(--bottom);left:var(--left);right:var(--right);}
   .cover-actions {margin-bottom:var(--safe-b);bottom:max(70px,9vh);left:var(--left);right:var(--right);}
   .walk-tools {
@@ -181,9 +181,6 @@
   #large-plan header {padding-block:.36rem;margin-bottom:.5rem;}
   #large-plan .plan-heading p {display:none;}
   #plan-title {font-size:1.36rem;}
-  .cover-tools {left:var(--left);pointer-events:none;}
-  .cover-tools > * {pointer-events:auto;}
-  #project-github {margin-right:auto;}
   #walk-stick {bottom:calc(var(--bottom) + clamp(8px,5vh,36px));}
   #touch-tip {max-width:calc(var(--space) - 2 * var(--stick) - 82px);font-size:.91rem;}
   #cinema .film-ui #film-look {left:var(--left);top:calc(var(--top) + 54px);right:auto;}
@@ -191,7 +188,7 @@
   #guide-way {top:var(--top);right:var(--right);}
 }
 @media (pointer:coarse) and (max-width:370px) {
-  .cover-tools :is(a,button) {padding-inline:.62em;}
+  .cover-tools button {padding-inline:.62em;}
   #large-plan .plan-tools button {font-size:.95rem;padding-inline:.42rem;gap:5px;}
   #walk-menu :is(#walk-hour,#hud-switch,button) {font-size:.92rem;gap:.36em;padding-inline:.48em;}
   #touch-tip {font-size:.875rem;}
@@ -199,11 +196,9 @@
 @media (pointer:coarse) and (orientation:landscape) and (max-width:740px) {
   #intro-sound {min-width:44px;}
   #intro-sound span {position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;}
-  .cover-foot>span {display:none;}
-  .cover-foot {justify-content:center;}
 }
 @media (pointer:coarse) and (orientation:landscape) and (max-height:530px) {
-  .cover-tools :is(a,button) {padding-inline:.6em;}
+  .cover-tools button {padding-inline:.6em;}
   .cover-heading {top:max(var(--top),4vh);width:min(54vh,calc(var(--space) - 222px));}
   .cover-actions {bottom:63px;}
   #choices {max-width:100%;gap:10px;}

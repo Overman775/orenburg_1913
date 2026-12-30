@@ -218,7 +218,7 @@ export class World {
             manifest:'./street108/equip-lod.json',binary:'./street108/equip-lod.bin'
           },metadata.version),
           this.optimize && this.useSkinCulling && this.useSplitShadows && tools.readGeometryLod({
-            manifest:'./life/people113.json',binary:'./life/people113.bin',gzip:true
+            manifest:'./life/people113.json?v=115',binary:'./life/people113.bin?v=115',gzip:true
           },metadata.version).catch(error=>{
             // The complete cast is in the GLB. A missing optional index
             // file should not keep a visitor on the loading screen.

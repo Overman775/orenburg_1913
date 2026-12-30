@@ -6,11 +6,13 @@
 
 It’s the summer of 1913. A horse-drawn carriage passes Gostiny Dvor. Cameras line the window of Shanin’s shop, and newspapers hang at the kiosk by Butom’s corner. Explore Nikolaevskaya Street on foot or take a six-minute guided tour with 11 stops. The interface and narration are in Russian.
 
+Linger near the theatre or pharmacy and you can hear people talking quietly. A man reads a newspaper by the kiosk. A carriage stops at the hotel. I imagined these small scenes to give a sense of everyday life on the street.
+
 I used photographs, postcards and maps of Orenburg to reconstruct the street. Some shop signs and interiors are my interpretation of details that are hard to see in the photographs. The place cards include notes and links to historical sources.
 
 Use a browser with WebGPU and hardware acceleration enabled. The opening screen loads the models, textures, street sounds and narration. Tap “Со звуком” before entering to start muted.
 
-**On a phone**, use the stick on the left to walk and swipe on the right to look around. Both gestures work at once. Tap a gold marker to hear its story. The gear below the map opens settings, including fullscreen mode.
+**On a phone**, use the stick on the left to walk and swipe on the right to look around. Both gestures work at once. Tap a gold marker to hear its story. Tap “Карта” for a street map or the gear next to it for settings and fullscreen mode.
 
 **On a computer**, use `WASD` to walk and the mouse to look around. Hold `Shift` to run. Press `N` for the map, `E` near a gold marker to hear its story or `F` to toggle fullscreen mode.
 

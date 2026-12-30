@@ -1,4 +1,5 @@
 import { streetPeriod, unpackRide } from './ride.js';
+import { readAsset } from './transfer.js';
 
 // Each pedestrian has a closed take. Waiting and turning are animated on
 // the rig. No camera-dependent end, invisible return leg or opacity gate.
@@ -12,15 +13,28 @@ export function processionClocks(entries) {
   return {
     actors,
     sample(time,id,out) {
-      const {period,offset,spans}=entries[id];
+      const {period,offset,spans,exchange}=entries[id];
       const elapsed=time-offset;
       const pass=Math.floor(elapsed/period);
       out.seconds=elapsed-pass*period;
       out.pass=pass;
       out.opacity=1;
       out.moving=false;
+      out.glance=0;
       for (const span of spans) if (out.seconds>=span[0] && out.seconds<=span[1]) {
         out.moving=true;
+        // Leave authored interactions alone during a stop and blend back
+        // only after the first full step, in both directions of playback.
+        const edge=Math.min(out.seconds-span[0],span[1]-out.seconds);
+        const t=Math.max(0,Math.min(1,(edge-.45)/.82));
+        out.glance=t*t*(3-2*t);
+        // Keep a passing greeting focused on the other person, even if
+        // the viewer walks up close while the hand is touching the brim.
+        if(exchange){
+          const gap=Math.max(exchange[0]-out.seconds,out.seconds-exchange[1]);
+          const free=Math.max(0,Math.min(1,gap/.56));
+          out.glance*=free*free*(3-2*free);
+        }
         break;
       }
       return out;
@@ -36,9 +50,6 @@ export function assembleStreet(people,ride) {
   return {...people,tracks:[...people.tracks,...ride.tracks],frameEnd:people.sourceLast};
 }
 
-export async function loadPeople() {
-  const res=await fetch('./life/walk105.bin?v=109');
-  if(!res.ok)throw new Error('Не удалось загрузить прогулку горожан');
-  const stream=res.body.pipeThrough(new DecompressionStream('gzip'));
-  return unpackRide(await new Response(stream).arrayBuffer(),true);
+export async function loadPeople({walk, streams}) {
+  return unpackRide(await readAsset(walk, streams[walk]), true);
 }

@@ -1014,7 +1014,7 @@ async function boot() {
   const qa = options.get('qa') === '1';
   const parallel = qa && options.has('parallel') ? options.get('parallel') === '1' : profile.parallelAssets;
   const [streetData, castData, take, ride] = await Promise.all([
-    readJSON(profile.metadata), profile.castMetadata && readJSON(profile.castMetadata), loadPeople(),
+    readJSON(profile.metadata), profile.castMetadata && readJSON(profile.castMetadata), loadPeople(profile),
     loadRide(),
   ]);
   const motion = assembleStreet(take, ride);

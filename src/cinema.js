@@ -74,7 +74,10 @@ const guide=[
   },
   {
     id:'hotel',photo:'S0494',linger:20,
-    approach:[[246.1,-3.68],[250.05,-.73],[256.95,.78]],pace:1.81,travel:10.4,
+    // Cross ahead of the shaft ends and let the team draw level before
+    // panning up to the hotel. The narration keeps its original timing.
+    approach:[[245.12,-1.42],[249.3,1.65],[256.95,.78]],pace:1.81,travel:10.4,
+    glances:[[.42,250.2,-1.56,1.42,.29]],
     look:[257.52,12.26,5.63],detail:[274.49,12.29,5.84],lens:56,focus:[.28,12.72],
     text:'Завершим прогулку у гостиницы «Централь». Со стороны Николаевской можно насчитать пятнадцать окон второго этажа. Над ними видна вывеска, а внизу тянется навес гостиничного ресторана.',
   },
@@ -106,7 +109,7 @@ export const shots=guide.map((entry,index)=>{
 });
 export const filmDuration=cursor;
 export const formatTime=t=>Math.floor(t/60)+':'+String(Math.floor(t)%60).padStart(2,'0');
-export const filmEpoch=123.4;
+export const filmEpoch=61.25;
 
 function gait(shot,local){
   const {travel,ramp}=shot;

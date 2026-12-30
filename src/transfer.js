@@ -1,4 +1,4 @@
-// Each GLB travels in independent gzip blocks. The URL includes a revision
+// Models and pedestrian tracks travel in independent gzip blocks. URLs include a revision
 // so that a subsequent release cannot reuse a block of the previous scene.
 async function openCache(folder, rev) {
   try {

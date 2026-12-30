@@ -75,11 +75,17 @@
           "sha256": "26692835498f5ffe18c80d034ac4b86a8c64ef9855976ff1deea1113776549ce"
         },
         "./scene/people/": {
-          "span": 4194304,
-          "size": 40684832,
-          "sha256": "c5477fd3bda0976acd1221cfdfa7b0f50205fd93d6a43d36a8652fe300ab5919"
+          "span": 1310720,
+          "size": 27889360,
+          "sha256": "722b7f26d044900295cbd9f1b95672b9ce6a83f71b8d441a5f54b3caeafdac53"
+        },
+        "./life/walk105/": {
+          "span": 2097152,
+          "size": 8598692,
+          "sha256": "761869d2ce203e39dc88a434623604b5fbc8512e3eb98493e39d06f7b7d1d08a"
         }
-      }
+      },
+      "walk": "./life/walk105/"
     }
   }
 }

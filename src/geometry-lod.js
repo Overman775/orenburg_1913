@@ -115,7 +115,7 @@ export class GeometryLod {
   apply(camera, height, actorBounds) {
     const pixelsPerMeterAtUnitDistance = height / (2 * Math.tan(MathUtils.degToRad(camera.getEffectiveFOV()) * 0.5));
     const { stats, distances } = this;
-    // Keep at least the 28/55 m cutoffs at 1080p. A zoom lens or larger
+    // Keep each profile's minimum distances at 1080p. A zoom lens or larger
     // drawing buffer must keep full detail for proportionally longer.
     const lens = Math.max(1, pixelsPerMeterAtUnitDistance / 1080);
     let shadowChanged = false;
