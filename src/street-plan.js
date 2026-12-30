@@ -88,7 +88,39 @@ function chart(records,bounds,large){
 export function streetPlan({records,el,camera,walker,bounds,release,sync,announce}){
   const button=el['street-map'],dlg=el['large-plan'],key=el['plan-key'],note=el['plan-note'];
   button.querySelector('.chart-paper').innerHTML=chart(records,bounds,false);
-  dlg.querySelector('.chart-paper').innerHTML=chart(records,bounds,true);
+  const paper=dlg.querySelector('.chart-paper'),zoom=el['plan-zoom'];
+  paper.innerHTML=chart(records,bounds,true);
+  const touch=matchMedia('(pointer:coarse)');
+  let playerX=0;
+  function centre(){
+    if(dlg.open && touch.matches)paper.scrollLeft=playerX*paper.scrollWidth-paper.clientWidth/2;
+  }
+  function overview(show){
+    dlg.scrollTop=0;
+    dlg.classList.toggle('overview',show);
+    zoom.querySelector('span').textContent=show?'Крупнее':'Вся улица';
+    zoom.querySelector('use').setAttribute('href',show?'#i-lens':'#i-expand');
+    centre();
+  }
+  el['plan-locate'].addEventListener('click',()=>overview(false));
+  zoom.addEventListener('click',()=>overview(!dlg.classList.contains('overview')));
+  new ResizeObserver(centre).observe(paper);
+  // A fling can swallow the next click even on the sticky header. Only
+  // forward a completed tap. A scroll sends pointercancel instead of pointerup.
+  const header=dlg.querySelector('header');
+  let tapped=null;
+  header.addEventListener('pointerup',e=>{
+    tapped=e.isPrimary && e.pointerType==='touch' ? e.target.closest('button') : null;
+  });
+  header.addEventListener('touchend',e=>{
+    const control=tapped;
+    tapped=null;
+    if(!control || e.touches.length || !e.cancelable)return;
+    const {clientX,clientY}=e.changedTouches[0];
+    if(!control.contains(document.elementFromPoint(clientX,clientY)))return;
+    e.preventDefault();
+    control.click();
+  },{passive:false});
   const narrow=matchMedia('(max-width:1250px), (pointer:coarse)');
   const pins=[...button.querySelectorAll('.pin'),...dlg.querySelectorAll('.pin')];
   const needles=[button.querySelector('.traveller'),dlg.querySelector('.traveller')];
@@ -118,6 +150,7 @@ export function streetPlan({records,el,camera,walker,bounds,release,sync,announc
       opt.classList.toggle('current',opt.dataset.waypoint===focus);
     }
     el['plan-clear'].disabled=!pinned;
+    button.classList.toggle('has-target',!!pinned);
   }
   function select(place){
     pinned=place&&place!==pinned?place:null;
@@ -132,6 +165,7 @@ export function streetPlan({records,el,camera,walker,bounds,release,sync,announc
     const m=camera.matrixWorld.elements;
     const front=localCoordinates(-m[8],m[10]);
     const pos=bearing(s,t,front.s,front.t);
+    playerX=pos.x/364;
     const transform='translate('+num(pos.x)+' '+num(pos.y)+') rotate('+Math.round(pos.a*5)/5+')';
     if(transform!==lastAt){
       lastAt=transform;
@@ -164,8 +198,9 @@ export function streetPlan({records,el,camera,walker,bounds,release,sync,announc
     if(document.pointerLockElement===el.scene)document.exitPointerLock();
     button.hidden=true;
     dlg.showModal();
-    dlg.scrollTop=0;
     update(localCoordinates(camera.position.x,-camera.position.z),target);
+    if(touch.matches)overview(false);
+    else dlg.scrollTop=0;
     sync();
   }
   function close(resume=true){

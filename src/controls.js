@@ -27,6 +27,55 @@ export function setupWalkMenu(el) {
   return placeHud;
 }
 
+// The tour can run unattended in either orientation. Walking needs the
+// screen held only on a landscape touch display.
+export function setupScreenWakeLock(el) {
+  const locks=navigator.wakeLock;
+  if(!locks?.request)return;
+  const wide=matchMedia('(pointer:coarse) and (orientation:landscape)');
+  const play=el['film-play'];
+  let current=null, away=false;
+  function needed(){
+    if(away || document.visibilityState!=='visible')return false;
+    const mode=el.viewer.dataset.mode;
+    return mode==='film' ? play.dataset.state==='playing' : mode==='walk' && wide.matches;
+  }
+  async function sync(){
+    if(!needed()){
+      const lock=current?.lock;
+      current=null;
+      if(lock)await lock.release().catch(()=>{});
+      return;
+    }
+    if(current)return;
+    // A late response from an earlier session must not replace a newer lock.
+    const session={};
+    current=session;
+    const clear=()=>{if(current===session)current=null;};
+    try{
+      const lock=await locks.request('screen');
+      if(current!==session || !needed() || lock.released){
+        clear();
+        await lock.release();
+        return;
+      }
+      session.lock=lock;
+      lock.addEventListener('release',clear,{once:true});
+    }catch{
+      // A refusal (for example, in battery saver mode) must not interrupt playback.
+      clear();
+    }
+  }
+  const changes=new MutationObserver(sync);
+  changes.observe(el.viewer,{attributes:true,attributeFilter:['data-mode']});
+  changes.observe(play,{attributes:true,attributeFilter:['data-state']});
+  wide.addEventListener('change',sync);
+  document.addEventListener('visibilitychange',sync);
+  window.addEventListener('pagehide',()=>{away=true;sync();});
+  window.addEventListener('pageshow',()=>{away=false;sync();});
+  sync();
+}
+
 export function setupFullscreen(el,release) {
   const root=el.viewer, notice=el['screen-message'];
   const buttons=[...root.querySelectorAll('[data-fullscreen]')];

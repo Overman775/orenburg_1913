@@ -54,6 +54,23 @@ export async function checkMobile(browser,url,observeAudio) {
     assert.equal(await id('walk-stick').evaluate(n=>n.classList.contains('held')),false);
     assert.equal(await page.evaluate(()=>document.pointerLockElement),null);
   }
+  // Use a deterministic sentinel here. OS power policy varies across CI hosts.
+  await page.addInitScript(()=>{
+    window.screenLocks=0;
+    Object.defineProperty(navigator,'wakeLock',{value:{async request(type){
+      if(type!=='screen')throw new Error(type);
+      const lock=new EventTarget();
+      window.screenLocks++;
+      lock.release=async()=>{
+        if(lock.released)return;
+        lock.released=true;
+        window.screenLocks--;
+        lock.dispatchEvent(new Event('release'));
+      };
+      return lock;
+    }}});
+  });
+  const locks=async count=>page.waitForFunction(n=>window.screenLocks===n,count);
   await observeAudio(page);
   await page.goto(url,{waitUntil:'domcontentloaded',timeout:90000});
   await page.locator('#viewer[data-ready]').waitFor({state:'attached',timeout:180000});
@@ -61,6 +78,7 @@ export async function checkMobile(browser,url,observeAudio) {
   await page.addStyleTag({content:`
     @media(orientation:portrait){:root {--safe-t:44px;--safe-b:32px;}}
     @media(orientation:landscape){:root {--safe-l:44px;--safe-r:44px;--safe-b:21px;}}`});
+  await locks(0);
   await inside('intro-fullscreen');
   await tap('intro-sound');
   await tap('choose-walk');
@@ -68,8 +86,10 @@ export async function checkMobile(browser,url,observeAudio) {
   assert.equal(await page.evaluate(()=>window.audioCheck.live),0,'Muted entry must stay silent');
   assert.equal(await id('navigation-hint').isVisible(),false);
   assert.equal(await id('touch-crouch').count(),0);
+  await locks(0);
   const map=await inside('street-map'), gear=await inside('help-button');
-  assert.ok(map.y+map.height<gear.y);
+  assert.ok(map.x+map.width<gear.x && Math.abs(map.y-gear.y)<2 && map.height<=50);
+  assert.equal(await page.locator('#street-map .chart-paper').isVisible(),false);
   const hint=await inside('touch-tip'), base=await inside('walk-stick');
   assert.ok(hint.y>base.y+base.height && 844-hint.y-hint.height<=50);
   await swipe(201,459,171,0);
@@ -99,34 +119,83 @@ export async function checkMobile(browser,url,observeAudio) {
   await id('street-map').waitFor();
   await tap('street-map');
   await inside('large-plan');
+  const chart=page.locator('#large-plan .chart-paper');
+  const marker=page.locator('#large-plan .traveller');
+  const chartBox=await chart.boundingBox(),arrow=await marker.boundingBox();
+  assert.ok(arrow.x>=chartBox.x && arrow.x+arrow.width<=chartBox.x+chartBox.width);
+  assert.equal(await marker.getAttribute('transform'),await page.locator('#street-map .traveller').getAttribute('transform'));
+  const before=await pose();
+  await swipe(296,235,-198,0);
+  await page.waitForFunction(()=>document.querySelector('#large-plan .chart-paper').scrollLeft>50);
+  await tap('plan-zoom');
+  assert.equal(await chart.evaluate(n=>n.scrollWidth),await chart.evaluate(n=>n.clientWidth));
   await swipe(245,635,0,-233);
   await page.waitForFunction(()=>document.querySelector('#large-plan').scrollTop>0);
+  await tap('plan-locate');
+  assert.equal(await id('large-plan').evaluate(n=>n.scrollTop),0);
+  assert.ok(await chart.evaluate(n=>n.scrollWidth>n.clientWidth && n.scrollLeft===0));
+  assert.deepEqual(await pose(),before,'Map gestures must not move the camera');
   await tap('plan-close');
   await id('street-map').waitFor();
   await twoThumbs(true);
   await page.setViewportSize({width:844,height:390});
   await id('walk-stick').waitFor();
+  await locks(1);
   const wide=await inside('touch-tip'), ring=await inside('walk-stick');
   assert.ok(ring.x+ring.width<wide.x);
   await twoThumbs(false);
   await tap('street-map');
   await inside('large-plan');
+  await inside('plan-close');
   await page.locator('[data-waypoint="garden"]').tap();
   await id('street-map').waitFor();
+  await inside('plan-note');
+  assert.match(await id('plan-note').textContent(),/Сад · \d+ м/);
   await tap('help-button');
   await inside('help');
   await swipe(626,280,0,-165);
   await page.waitForFunction(()=>document.getElementById('help').scrollTop>0);
+  assert.equal((await id('movie-button').innerText()).trim(),'Экскурсия');
+  assert.equal(await id('movie-button').getAttribute('aria-label'),'Экскурсия');
   await tap('movie-button');
   await inside('film-fullscreen');
+  if(await id('film-narration').getAttribute('aria-pressed')!=='true')await tap('film-narration');
   await tap('film-next');
+  await page.setViewportSize({width:390,height:844});
+  await page.locator('#cinema.idle #guide-card:not([hidden])').waitFor();
+  await locks(1);
+  for(const [width,height] of [[390,844],[430,932],[360,640],[320,568]]){
+    await page.setViewportSize({width,height});
+    const card=await inside('guide-card');
+    assert.equal(card.x,12);
+    assert.equal(width-card.x-card.width,12);
+    assert.ok(Math.abs(height-32-card.y-card.height-12)<.1,'Tour caption above safe bottom');
+    await inside('guide-read');
+  }
+  await page.touchscreen.tap(155,140);
+  await tap('film-play');
+  await locks(0);
+  const button=await inside('take-over'),card=await inside('guide-card');
+  assert.ok(button.y+button.height<card.y);
+  await tap('film-hour');
+  const clock=await inside('hour-panel'),time=await inside('film-clock'),home=await inside('film-home');
+  assert.ok(home.y+home.height<clock.y && clock.y+clock.height<time.y);
+  await tap('film-hour');
+  await tap('film-play');
+  await locks(1);
+  await page.setViewportSize({width:844,height:390});
   await id('guide-read').waitFor();
   await tap('guide-read');
   await inside('place-card');
+  await locks(0);
   await tap('place-close');
+  await locks(1);
   await tap('take-over');
   await id('walk-stick').waitFor();
+  await locks(1);
+  await page.setViewportSize({width:390,height:844});
+  await locks(0);
   assert.deepEqual(errors,[]);
   await page.close();
-  console.log('Chrome touch emulation · portrait, landscape, safe areas, simultaneous gestures, cancel, map, menu, silent entry, fullscreen and tour OK');
+  console.log('Chrome touch emulation · portrait, landscape, safe areas, simultaneous gestures, cancel, map, menu, silent entry, fullscreen, tour captions and wake lock lifecycle OK');
 }

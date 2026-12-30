@@ -24,20 +24,22 @@ export function installImageControls({el, state, storage, summer, hideDrawers, r
   function positionClock(){
     if(clock.hidden)return;
     const film=mode()==='film',button=triggers[film?1:0];
-    const box=button.getBoundingClientRect(),screen=el.viewer.getBoundingClientRect();
-    // The time rail must remain draggable even when the clock is open.
-    const top=film?Math.min(box.top,el['film-time'].getBoundingClientRect().top,el['film-clock'].getBoundingClientRect().top):box.top;
-    const centre=box.left-screen.left+box.width/2;
-    // Reserve the reading column on wide frames. A portrait caption sits
-    // above the time choices. Neither layout moves or seeks the camera.
+    const screen=el.viewer.getBoundingClientRect();
+    // A touch portrait caption sits below the controls. Give it the actual
+    // clock height before measuring the rail, so the first frame also fits.
     const reserve=film?parseFloat(getComputedStyle(clock).getPropertyValue('--reading-share'))||0:0;
     const right=screen.width*(1-reserve)-9;
     clock.style.maxWidth=(right-9)+'px';
+    const height=clock.offsetHeight;
+    if(film)el.cinema.style.setProperty('--clock-height',height+'px');
+    const box=button.getBoundingClientRect();
+    const top=film?Math.min(box.top,el['film-time'].getBoundingClientRect().top,el['film-clock'].getBoundingClientRect().top):box.top;
+    const centre=box.left-screen.left+box.width/2;
     const w=clock.offsetWidth,left=Math.max(9,Math.min(right-w,centre-w/2));
-    const bottom=Math.max(9,Math.min(screen.height-clock.offsetHeight-9,screen.bottom-top+11));
+    const bottom=Math.max(9,Math.min(screen.height-height-9,screen.bottom-top+11));
     clock.style.left=Math.round(left)+'px';
     clock.style.bottom=bottom+'px';
-    if(film)el.cinema.style.setProperty('--clock-clearance',bottom+clock.offsetHeight+12+'px');
+    if(film)el.cinema.style.setProperty('--clock-clearance',bottom+height+12+'px');
     clock.style.setProperty('--anchor',Math.max(16,Math.min(w-16,centre-left))+'px');
   }
   function closeClock(focus=false){
@@ -83,7 +85,7 @@ export function installImageControls({el, state, storage, summer, hideDrawers, r
   }
   window.addEventListener('resize',positionClock);
   const observer=new ResizeObserver(positionClock);
-  for(const b of [...triggers,clock])observer.observe(b);
+  for(const b of [...triggers,clock,el.cinema.querySelector('.film-ui')])observer.observe(b);
   displayHour();
   function display(){
     const on=state.mode==='art';

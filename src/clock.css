@@ -157,7 +157,7 @@
   #walk-bar {gap:6px;}
   #walk-bar #navigation-hint {padding-inline:.5rem;gap:.38rem;font-size:.88rem;}
 }
-@media(max-width:354px) {
+@media(max-width:354px),(pointer:coarse) and (orientation:portrait) and (max-width:370px) {
   #cinema .transport #film-hour {width:33px;}
   #cinema .transport #take-over {padding-inline:.52rem;gap:.32em;}
   #take-over span span {display:none;}

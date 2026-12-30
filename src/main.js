@@ -22,7 +22,7 @@ import { EYE_HEIGHT, Walker, WalkSurface, walkFov } from './walk.js';
 import { bindWalkOptions } from './walk-input.js';
 import { changeLight,readHour } from './light-periods.js';
 import { installSound, prepareSounds } from './street-sound.js';
-import { setupFullscreen, setupWalkMenu } from './controls.js';
+import { setupFullscreen, setupScreenWakeLock, setupWalkMenu } from './controls.js';
 import { readJSON, World } from './world.js';
 import { AdaptiveScale, displayScale, performancePanel, selectQuality } from './quality.js';
 import { OpticsState, readLook } from './optics-state.js';
@@ -1272,6 +1272,7 @@ async function boot() {
   mark('firstRender');
   el.loading.hidden = true;
   if (key === 'b01' && walker && playback && !clean) {
+    setupScreenWakeLock(el);
     presentation = installPresentation({
       el, camera:world.camera, playback, sound, introSound, fullscreen, marks, repaint(){ dirty = true; },
       resetImage(reason){
