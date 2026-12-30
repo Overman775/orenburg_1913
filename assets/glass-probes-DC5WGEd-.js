@@ -1,4 +1,4 @@
-import{Kn as e,Kt as t,ct as n,or as r,zn as i}from"./three-gpu-C01KXStG.js";import{t as a}from"./HDRLoader-DRyoWnrR.js";import{b,p,y}from"./index-DYHCKldb.js";import{n as l,t as u}from"./pane-edges-CG4cIJAu.js";var d=y(1,0,0),f=y(0,1,0),s=`
+import{Kn as e,Kt as t,ct as n,or as r,zn as i}from"./three-gpu-C01KXStG.js";import{t as a}from"./HDRLoader-DRyoWnrR.js";import{b,p,y}from"./index-Bj8XbDt8.js";import{n as l,t as u}from"./pane-edges-CG4cIJAu.js";var d=y(1,0,0),f=y(0,1,0),s=`
   #ifdef HAND_GLASS
     attribute vec4 edgeMetres;
     varying vec4 paneEdges;
