@@ -1,10 +1,11 @@
 /* global window, document, OfflineAudioContext, AudioContext, AudioBufferSourceNode, MutationObserver */
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {readFileSync} from 'node:fs';
 import {chromium} from 'playwright';
 import {preview} from 'vite';
 import {checkMobile} from './mobile.mjs';
 import lengths from '../src/guide-times105.json' with {type:'json'};
-import project from '../public/project.json' with {type:'json'};
 
 // Exercise the built site under the same subdirectory as GitHub Pages.
 const external = process.env.ORENBURG_TEST_URL;
@@ -55,7 +56,10 @@ try {
   page.on('request', r => {
     if (/^(blob|data):/.test(r.url())) return;
     if (!r.url().startsWith(url)) errors.push('Outside site: '+r.url());
-    else paths.add(r.url().slice(url.length).split('?')[0]);
+    else {
+      const path=r.url().slice(url.length);
+      paths.add(path.startsWith('project.json?') ? path : path.split('?')[0]);
+    }
   });
   const requests=[];
   page.on('request', r=>{if(r.url().startsWith(url+'sounds/'))requests.push(r.url().slice(url.length));});
@@ -70,7 +74,10 @@ try {
   const repo=await el('project-github').boundingBox(),foot=await page.locator('.cover-foot').boundingBox();
   assert.ok(Math.abs(repo.x+repo.width-foot.x-foot.width)<1 && Math.abs(repo.y+repo.height-foot.y-foot.height)<1,
     'GitHub should be in the bottom right corner of the cover');
-  for (const file of ['project.json','life/ride099.bin','front109/architecture.bin','shop114/display.bin']) {
+  const manifest=readFileSync(new URL('../public/project.json',import.meta.url));
+  const project=JSON.parse(manifest);
+  const rev=createHash('sha256').update(manifest).digest('hex').slice(0,16);
+  for (const file of ['project.json?rev='+rev,'life/ride099.bin','front109/architecture.bin','shop114/display.bin']) {
     assert.ok(paths.has(file), file);
   }
   const profile=project.profiles[project.defaultProfile];

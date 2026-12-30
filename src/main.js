@@ -990,7 +990,7 @@ async function boot() {
   if(failed)return;
   el.viewer.dataset.renderer='webgpu';
   el.backend.textContent='WebGPU';
-  const config = await readJSON('./project.json');
+  const config = await readJSON('./project.json?rev=' + import.meta.env.VITE_PROJECT_REV);
   mark('manifest');
   const requestedProfile = options.get('profile') ?? config.defaultProfile;
   const key = requestedProfile === 'b01-compact' && config.profiles.b01?.compactCast ? 'b01' : requestedProfile;

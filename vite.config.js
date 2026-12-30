@@ -1,4 +1,5 @@
 import {existsSync, readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
 import {join, resolve} from 'node:path';
 import {defineConfig, loadEnv} from 'vite';
@@ -28,12 +29,17 @@ export default defineConfig(({command, mode, isPreview}) => {
   const local = command === 'serve' && !isPreview;
   const album = local && loadEnv(mode, process.cwd(), 'ORENBURG_').ORENBURG_ALBUM;
   const ids = new Set(Object.keys(JSON.parse(readFileSync('./src/photo-index.json', 'utf8'))));
+  // A returning visitor can have the previous block layout in the HTTP cache.
+  const revision = createHash('sha256').update(readFileSync('./public/project.json')).digest('hex').slice(0,16);
   const enabled = Boolean(album && Array.from(ids).every(id => existsSync(resolve(album, id + '.jpg'))));
   if (album && !enabled) console.warn('Неполный альбом. В карточках останутся ссылки на архивы.');
   return {
     base: './',
     plugins: enabled ? [localAlbum(resolve(album), ids)] : [],
-    define: {'import.meta.env.VITE_HAS_ALBUM': JSON.stringify(enabled)},
+    define: {
+      'import.meta.env.VITE_HAS_ALBUM': JSON.stringify(enabled),
+      'import.meta.env.VITE_PROJECT_REV': JSON.stringify(revision),
+    },
     server: {host: '127.0.0.1', port: 4175, strictPort: true},
     preview: {host: '127.0.0.1', port: 4173},
     build: {
