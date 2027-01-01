@@ -10,14 +10,17 @@
     <link rel="icon" href="./sign.svg" />
     <meta name="description" content="Прогуляйтесь по Николаевской улице Оренбурга летом 1913 года или выберите шестиминутную экскурсию по 11 местам." />
     <title>Оренбург, 1913</title>
-    <script type="module" crossorigin src="./assets/index-8m9tTX2R.js"></script>
+    <script type="module" crossorigin src="./assets/index-iGRfS1YO.js"></script>
     <link rel="modulepreload" crossorigin href="./assets/three-bXVVCzvA.js">
+    <link rel="modulepreload" crossorigin href="./assets/coordinates-nZuflmxK.js">
     <link rel="modulepreload" crossorigin href="./assets/three-gl-BMlSJTc7.js">
-    <link rel="stylesheet" crossorigin href="./assets/index-BNh7QbH8.css">
+    <link rel="stylesheet" crossorigin href="./assets/index-Dou8O_p4.css">
   </head>
   <body>
     <svg class="symbols" aria-hidden="true" width="0" height="0" xmlns="http://www.w3.org/2000/svg">
       <defs>
+        <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M12 18v3M8 21h8M5 14l4-4 3 3 3-3 4 4"/></symbol>
+        <symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="1.5" y="5" width="21" height="14" rx="2"/><path d="M5 9h.3m3 0h.3m3 0h.3m3 0h.3m3 0h.3M5 12h.3m3 0h.3m3 0h.3m3 0h.3m3 0h.3M8 15h8"/></symbol>
         <symbol id="i-film" viewBox="0 0 24 24"><path d="M6 4.1a1 1 0 0 1 1.5-.85L21 11.14a1 1 0 0 1 0 1.72L7.5 20.75A1 1 0 0 1 6 19.9Z"/></symbol>
         <symbol id="i-hour-morning" viewBox="0 0 28 24"><path d="M8 16a6 6 0 0 1 12 0M2 16h24M6 20h16M14 2v4M4 6l3 3M24 6l-3 3M2 12h2M24 12h2"/></symbol>
         <symbol id="i-hour-day" viewBox="0 0 28 24"><circle cx="14" cy="12" r="6"/><path d="M14 1v2M14 21v2M3 12h2M23 12h2M6 4l2 2M20 18l2 2M22 4l-2 2M8 18l-2 2"/></symbol>
@@ -93,9 +96,7 @@
             <button id="history-button" aria-label="История" aria-controls="history" aria-expanded="false" hidden><svg class="icon history" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-history"/></svg> <span>История</span></button>
             <button id="movie-button" aria-label="Экскурсия" title="Экскурсия по 11 местам" hidden><svg class="icon film" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-film"/></svg> <span>Экскурсия</span></button>
             <button id="sound-button" hidden aria-label="Звуки улицы" aria-pressed="false" title="Звуки улицы (M)"><svg class="icon sound" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-sound"/></svg> <svg class="icon muted" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-muted"/></svg><span class="touch-label">Звук</span></button>
-            <button id="look-button" aria-label="Изображение" aria-controls="look-panel" aria-expanded="false" title="Изображение · Сравнить (V)" hidden><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-look"/></svg> <span>Вид</span></button>
-            <button id="fullscreen" data-fullscreen aria-label="Во весь экран" aria-keyshortcuts="F"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-expand"/></svg><span class="touch-label">Во весь экран</span></button>
-            <button id="help-button" aria-controls="help" aria-expanded="false" aria-label="Управление и настройки" title="Управление и настройки"><svg class="icon controls" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-controls"/></svg></button>
+            <button id="help-button" aria-controls="help" aria-expanded="false" aria-label="Настройки" title="Настройки" aria-haspopup="dialog"><svg class="icon controls" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-controls"/></svg></button>
             <button id="walk-button" class="primary" hidden>Идти</button>
           </nav>
         </header>
@@ -182,7 +183,7 @@
             <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-guide"/><path class="quiet" d="M3 3l18 18"/></svg><span>Голос</span>
           </button>
           </div>
-          <button id="film-look" aria-controls="look-panel" aria-expanded="false" title="Изображение · Сравнить (V)" hidden><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-look"/></svg> Вид</button>
+          <button id="film-settings" aria-controls="help" aria-expanded="false" aria-haspopup="dialog" title="Настройки" aria-label="Настройки"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-controls"/></svg></button>
           <div class="transport">
             <div id="film-ticks" aria-hidden="true"></div>
             <input type="range" id="film-time" min="0" max="370" value="0" step="0.05" aria-label="Позиция в экскурсии" />
@@ -196,7 +197,6 @@
               </button>
             <span id="film-section"></span>
             <button id="film-sound" aria-label="Звуки улицы" aria-pressed="false"><svg class="icon sound" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-sound"/></svg> <svg class="icon muted" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-muted"/></svg></button>
-            <button id="film-fullscreen" data-fullscreen aria-label="Во весь экран" title="Во весь экран"><svg class="icon expand" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-expand"/></svg></button>
             <button id="take-over" class="primary" aria-label="Идти самому"><svg class="icon walk" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-walk"/></svg> <span>Идти<span> самому</span></span></button>
           </div>
         </div>
@@ -209,26 +209,6 @@
           <button type="button" data-hour="evening"><svg class="icon" aria-hidden="true" viewBox="0 0 28 24"><use href="#i-hour-evening"/></svg>Вечер</button>
           <button type="button" data-hour="night"><svg class="icon" aria-hidden="true" viewBox="0 0 28 24"><use href="#i-hour-night"/></svg>Ночь</button>
         </div>
-      </aside>
-      <aside id="look-panel" aria-labelledby="look-title" hidden>
-        <div class="look-title">
-          <h2 id="look-title">Изображение</h2>
-          <button class="close-drawer" id="look-close" aria-label="Закрыть"><svg class="icon close" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-close"/></svg></button>
-        </div>
-        <div class="look-modes" role="group" aria-label="Обработка сцены">
-          <button id="look-normal" aria-pressed="false">Обычная</button>
-          <button id="look-art" aria-pressed="false">Художественная</button>
-        </div>
-        <div class="look-value">
-          <label for="strength">Интенсивность</label>
-          <output id="look-percent" for="strength"></output>
-        </div>
-        <input id="strength" type="range" min="0" max="100" step="1" />
-        <div class="look-tip"><kbd>V</kbd> Сравнить в том же ракурсе</div>
-        <label id="summer-label" hidden>
-          <input type="checkbox" id="summer"/>
-          <span>Уличные эффекты<small>Стрижи, дорожная пыль и мотыльки</small></span>
-        </label>
       </aside>
       <aside id="route" class="drawer" aria-labelledby="route-title" hidden>
         <div class="drawer-title"><h2 id="route-title">Маршрут</h2><button class="close-drawer" aria-label="Закрыть" data-close="route"><svg class="icon close" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-close"/></svg></button></div>
@@ -284,49 +264,156 @@
           <button id="photo-next" aria-label="Следующая фотография"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-back"/></svg></button>
         </footer>
       </dialog>
-      <aside id="help" class="drawer" aria-labelledby="help-title" hidden>
-        <div class="drawer-title"><h2 id="help-title">Настройки</h2><button class="close-drawer" aria-label="Закрыть" data-close="help"><svg class="icon close" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-close"/></svg></button></div>
-        <nav id="walk-menu" aria-label="Прогулка"></nav>
-        <p class="touch-hint">Ведите стик слева, чтобы идти. У края стика шаг сменится бегом. Для обзора проведите пальцем справа. Коснитесь золотой метки, чтобы узнать историю места.</p>
-        <dl class="keys">
-          <dt>WASD</dt><dd>Ходьба</dd>
-          <dt>Мышь</dt><dd>Нажмите на улицу и осмотритесь</dd>
-          <dt>↑ ← ↓ →</dt><dd id="arrow-action">Осмотреться</dd>
-          <dt>Shift</dt><dd>Удерживать для бега</dd>
-          <dt>Esc</dt><dd>Освободить курсор</dd>
-          <dt>T</dt><dd>Сменить время суток</dd>
-          <dt>G</dt><dd>Рассказ в карточке или голос экскурсовода</dd>
-          <dt>R</dt><dd>Вернуться на маршрут</dd>
-          <dt>E</dt><dd>Открыть историю у золотой метки или закрыть её. В разделе «История» выбрать фасад.</dd>
-          <dt>M</dt><dd>Звуки улицы</dd>
-          <dt>N</dt><dd>План улицы и места с историей</dd>
-          <dt>H</dt><dd>Скрыть или вернуть интерфейс</dd>
-          <dt>P</dt><dd>Частота кадров и нагрузка</dd>
-          <dt>F</dt><dd>Во весь экран</dd>
-        </dl>
-        <div class="graphics walk-options" id="walk-options" hidden>
-          <label><input type="checkbox" id="camera-bob" checked /> Покачивание камеры</label>
-          <label class="arrow-option"><input type="checkbox" id="arrow-walk" /> Ходьба стрелками</label>
-          <div id="volume-control" hidden>
-            <label for="sound-level">Громкость <input id="sound-level" type="range" min="0" max="100" value="68" /></label>
-            <p id="sound-note" class="muted"></p>
-          </div>
+      <dialog id="help" class="drawer" aria-labelledby="help-title" hidden>
+        <div class="drawer-title">
+          <h2 id="help-title">Настройки</h2>
+          <button id="fullscreen" data-fullscreen aria-label="Во весь экран" aria-keyshortcuts="F"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-expand"/></svg><span>Во весь экран</span></button>
+          <button class="close-drawer" aria-label="Закрыть настройки" data-close="help"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-close"/></svg></button>
         </div>
-        <div class="graphics" id="graphics" hidden>
-          <h3>Графика</h3>
-          <div class="graphics-row">
-            <select id="quality" aria-label="Качество графики">
-              <option value="auto">Авто · 60 FPS</option>
-              <option value="high">Высокое</option>
-              <option value="balanced">Среднее</option>
-              <option value="low">Лёгкое</option>
-            </select>
-            <button id="apply-quality" disabled>Применить</button>
-          </div>
-          <p class="muted" id="quality-info">В режиме «Авто» разрешение подстраивается под нагрузку.</p>
+        <div class="settings-tabs" role="tablist" aria-label="Разделы настроек">
+          <button id="tab-walk" role="tab" aria-controls="settings-walk" aria-selected="false" tabindex="-1" hidden><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-route"/></svg>Прогулка</button>
+          <button id="tab-graphics" role="tab" aria-controls="settings-graphics" aria-selected="true" tabindex="0"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-monitor"/></svg>Графика</button>
+          <button id="tab-view" role="tab" aria-controls="settings-view" aria-selected="false" tabindex="-1"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-look"/></svg>Вид</button>
+          <button id="tab-audio" role="tab" aria-controls="settings-audio" aria-selected="false" tabindex="-1"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-sound"/></svg>Звук</button>
+          <button id="tab-controls" role="tab" aria-controls="settings-controls" aria-selected="false" tabindex="-1"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-keyboard"/></svg>Управление</button>
         </div>
-        <button id="performance-switch" aria-controls="performance-panel" aria-pressed="false">Показать статистику</button>
-      </aside>
+        <div id="settings-body">
+          <section id="settings-walk" role="tabpanel" aria-labelledby="tab-walk" hidden>
+            <nav id="walk-menu" aria-label="Прогулка"></nav>
+          </section>
+          <section id="settings-graphics" role="tabpanel" aria-labelledby="tab-graphics">
+            <div class="graphics" id="graphics" hidden>
+              <div class="graphics-row">
+                <label for="quality">Качество</label>
+                <select id="quality" aria-describedby="quality-info">
+                  <option value="auto">Авто</option>
+                  <option value="ultra">Ультра</option>
+                  <option value="high">Высокое</option>
+                  <option value="balanced">Среднее</option>
+                  <option value="low">Низкое</option>
+                  <option value="minimal">Минимальное</option>
+                </select>
+              </div>
+              <div class="graphics-row">
+                <label for="frame-limit">Частота кадров</label>
+                <select id="frame-limit">
+                  <option value="auto">Авто</option>
+                  <option value="60">До 60 кадров/с</option>
+                  <option value="30">До 30 кадров/с</option>
+                </select>
+              </div>
+              <label class="option-switch">Экономить заряд<input id="power-save" type="checkbox" /></label>
+              <div class="quality-summary">
+                <p id="quality-status" role="status"></p>
+                <p class="muted" id="quality-info"></p>
+              </div>
+              <div class="graphics-row graphics-actions">
+                <button id="retest-quality" title="Проверить три ракурса и включить автоматическую настройку">Замерить снова</button>
+                <button id="apply-quality" class="primary" disabled>Применить</button>
+              </div>
+            </div>
+            <button id="performance-switch" aria-controls="performance-panel" aria-pressed="false">Показать статистику</button>
+          </section>
+          <section id="settings-view" role="tabpanel" aria-labelledby="tab-view" hidden>
+            <div id="view-time" class="graphics-row" hidden>
+              <label for="view-hour">Время суток</label>
+              <select id="view-hour"></select>
+            </div>
+            <div id="image-style" hidden>
+              <h3>Обработка изображения</h3>
+              <div class="look-modes" role="group" aria-label="Обработка изображения">
+                <button id="look-normal" aria-pressed="false">Обычная</button>
+                <button id="look-art" aria-pressed="false">Художественная</button>
+              </div>
+              <div class="level">
+                <label for="strength">Интенсивность</label><output id="look-percent" for="strength"></output>
+                <input id="strength" type="range" min="0" max="100" step="1" />
+              </div>
+            </div>
+            <label class="option-switch" id="summer-label" hidden>
+              <span>Уличные эффекты<small>Стрижи, дорожная пыль и мотыльки</small></span>
+              <input type="checkbox" id="summer"/>
+            </label>
+            <div class="walk-options" id="walk-options" hidden>
+              <h3>Камера и ходьба</h3>
+              <label class="option-switch">Покачивание камеры<input type="checkbox" id="camera-bob" checked /></label>
+              <label class="option-switch arrow-option">Ходьба стрелками<input type="checkbox" id="arrow-walk" /></label>
+            </div>
+          </section>
+          <section id="settings-audio" role="tabpanel" aria-labelledby="tab-audio" hidden>
+            <div id="volume-control" hidden>
+              <label class="option-switch">Звуки улицы<input type="checkbox" id="street-enabled" /></label>
+              <div class="level">
+                <label for="sound-level">Общая громкость</label><output for="sound-level">68%</output>
+                <input id="sound-level" type="range" min="0" max="100" value="68" />
+              </div>
+              <div class="level">
+                <label for="guide-level">Экскурсовод</label><output for="guide-level">100%</output>
+                <input id="guide-level" type="range" min="0" max="100" value="100" />
+              </div>
+              <div class="level">
+                <label for="ambience-level">Фон улицы</label><output for="ambience-level">100%</output>
+                <input id="ambience-level" type="range" min="0" max="100" value="100" />
+              </div>
+              <div class="level">
+                <label for="steps-level">Шаги</label><output for="steps-level">100%</output>
+                <input id="steps-level" type="range" min="0" max="100" value="100" />
+              </div>
+              <div class="level">
+                <label for="voices-level">Разговоры</label><output for="voices-level">100%</output>
+                <input id="voices-level" type="range" min="0" max="100" value="100" />
+              </div>
+              <div class="level">
+                <label for="carriages-level">Экипажи</label><output for="carriages-level">100%</output>
+                <input id="carriages-level" type="range" min="0" max="100" value="100" />
+              </div>
+              <button id="reset-levels">Вернуть исходную громкость</button>
+            </div>
+            <p id="sound-note" class="muted" role="status">В этом браузере звук недоступен.</p>
+          </section>
+          <section id="settings-controls" role="tabpanel" aria-labelledby="tab-controls" hidden>
+            <dl class="keys walk-keys">
+              <dt>W A S D</dt><dd>Ходьба</dd>
+              <dt>Shift</dt><dd>Бег при удержании</dd>
+              <dt>Мышь</dt><dd>Нажмите на улицу и осмотритесь</dd>
+              <dt>← ↑ ↓ →</dt><dd id="arrow-action">Осмотреться</dd>
+              <dt>Esc</dt><dd>Освободить курсор</dd>
+              <dt>E</dt><dd>Открыть или закрыть историю у метки, выбрать фасад в «Истории»</dd>
+              <dt>G</dt><dd>Рассказ в карточке</dd>
+              <dt>N</dt><dd>План улицы</dd>
+              <dt>R</dt><dd>Вернуться на маршрут</dd>
+              <dt>H</dt><dd>Скрыть или вернуть интерфейс</dd>
+              <dt>P</dt><dd>Статистика производительности</dd>
+              <dt>M</dt><dd>Звуки улицы</dd>
+              <dt>T</dt><dd>Сменить время суток</dd>
+              <dt>F</dt><dd>Полный экран</dd>
+            </dl>
+            <dl class="keys film-keys">
+              <dt>Пробел</dt><dd>Пауза или продолжение</dd>
+              <dt>← →</dt><dd>Назад или вперёд на 5 секунд</dd>
+              <dt>PgUp / PgDn</dt><dd>Предыдущая или следующая остановка</dd>
+              <dt>E</dt><dd>История места</dd>
+              <dt>G</dt><dd>Голос экскурсовода</dd>
+              <dt>Esc</dt><dd>Перейти к прогулке</dd>
+              <dt>M</dt><dd>Звуки улицы</dd>
+              <dt>T</dt><dd>Сменить время суток</dd>
+              <dt>F</dt><dd>Полный экран</dd>
+            </dl>
+            <dl class="gestures walk-keys">
+              <dt>Идти</dt><dd>Ведите стик слева. У края стика шаг сменится бегом.</dd>
+              <dt>Осмотреться</dt><dd>Проведите пальцем по правой части экрана.</dd>
+              <dt>История</dt><dd>Коснитесь золотой метки рядом с домом.</dd>
+              <dt>Карта</dt><dd>Откройте план и выберите место для прогулки.</dd>
+            </dl>
+            <dl class="gestures film-keys">
+              <dt>Панель</dt><dd>Коснитесь экрана, чтобы показать кнопки экскурсии.</dd>
+              <dt>Остановки</dt><dd>Переходите между местами стрелками или перетяните ползунок.</dd>
+              <dt>История</dt><dd>Откройте карточку на остановке, чтобы рассмотреть фотографии.</dd>
+              <dt>Прогулка</dt><dd>Нажмите «Идти», чтобы продолжить путь пешком.</dd>
+            </dl>
+          </section>
+        </div>
+      </dialog>
       <aside id="performance-panel" aria-label="Производительность" hidden>
         <div><strong id="framerate"></strong><span id="backend"></span><span id="frame-time"></span></div>
         <canvas width="576" height="64" id="frame-graph" aria-label="Длительность кадров, отметка 16,7 мс"></canvas>

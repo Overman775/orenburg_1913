@@ -8,6 +8,11 @@ meshoptimizer decoder 1.3, MIT License
 Copyright © 2016–2026 Arseny Kapoulkine
 https://github.com/zeux/meshoptimizer
 
+XState 5.33.5, MIT License
+Copyright (c) 2015 David Khourshid
+https://github.com/statelyai/xstate
+See xstate-MIT.txt.
+
 Basis Universal transcoder, Apache License 2.0
 Binomial LLC
 https://github.com/BinomialLLC/basis_universal
@@ -44,6 +49,17 @@ Standard editions, CC0 1.0. Walking paths, timing, grips and horse motion by the
 https://quaternius.com/packs/universalanimationlibrary.html
 https://quaternius.com/packs/universalanimationlibrary2.html
 https://creativecommons.org/publicdomain/zero/1.0/
+
+The data used in this project was obtained from mocap.cs.cmu.edu.
+The database was created with funding from NSF EIA-0196217.
+Upper-body movement adapted to the existing choreography from CMU takes
+07_01, 07_04, 18_08 and 19_08. BVH conversion by Bruce Hahne, cgspeed.
+https://mocap.cs.cmu.edu/
+https://github.com/una-dinosauria/cmu-mocap
+
+Basis Universal transcoder (C) Binomial LLC, Apache License 2.0.
+https://github.com/BinomialLLC/basis_universal
+See basis-apache-2.0.txt. Unmodified transcoder supplied by Three.js.
 
 Additional plaster, paving, brick, wood and metal sources from Poly Haven, CC0.
 https://polyhaven.com/a/cobblestone_01

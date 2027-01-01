@@ -1,10 +1,10 @@
-import{n as e}from"./three-gl-BMlSJTc7.js";import{Ar as m,E as n,Yt as r,ar as i,gt as a,jr as o,kt as s}from"./three-bXVVCzvA.js";import{E as c,_,b,v,x,y}from"./index-8m9tTX2R.js";import{t}from"./summer-sky-B1gMbAgj.js";var h=c(1,0,0),g=e=>`
+import{n as e}from"./three-gl-BMlSJTc7.js";import{Ar as t,E as d,Yt as r,ar as i,gt as a,jr as o,kt as s}from"./three-bXVVCzvA.js";import{r as c}from"./coordinates-nZuflmxK.js";import{S,b,n,v,x,y}from"./index-iGRfS1YO.js";import{t as h}from"./summer-sky-B1gMbAgj.js";var g=c(1,0,0),_=e=>`
   uniform float b01Power;
   uniform sampler2D b01Windows;
   uniform vec4 b01Lamps[${e}];
 
   vec3 b01Street(vec3 v) {
-    const vec2 axis = vec2(${h.x}, ${h.z});
+    const vec2 axis = vec2(${g.x}, ${g.z});
     return vec3(dot(v.xz, axis), dot(v.xz, vec2(-axis.y, axis.x)), v.y);
   }
 
@@ -26,7 +26,7 @@ import{n as e}from"./three-gl-BMlSJTc7.js";import{Ar as m,E as n,Yt as r,ar as i
       float cosine = max(0., dot(n, lamp.xyz)) * inversesqrt(max(.0001, d));
       light = base * vec3(1., .641, .327) * (cosine * fade * fade * lamp.w * 52. / (d + .89));
 
-      vec2 uv = (point.xy - vec2(${_.s}., ${_.t}.)) / vec2(${_.length}., ${2*_.width}.);
+      vec2 uv = (point.xy - vec2(${v.s}., ${v.t}.)) / vec2(${v.length}., ${2*v.width}.);
       uv.y += .5 * step(4.46, point.z);
       vec4 room = texture2D(b01Windows, uv);
       float power = room.a * smoothstep(0., .58, abs(point.z - 4.46)) * (1. - smoothstep(8.2, 9.9, point.z));
@@ -44,12 +44,13 @@ import{n as e}from"./three-gl-BMlSJTc7.js";import{Ar as m,E as n,Yt as r,ar as i
     }
     return light * b01Power;
   }
-`;function l(e,m,n,r){let i=e.onBeforeCompile,a=e.customProgramCacheKey(),o=m?`vB01Surface.z`:v(e.name).toFixed(1);e.onBeforeCompile=function(e,m){i.call(this,e,m),Object.assign(e.uniforms,n),e.fragmentShader=r+e.fragmentShader.replace(`#include <lights_fragment_end>`,`
+`;function f(e,t,d,r){let i=e.onBeforeCompile,a=e.customProgramCacheKey(),o=t?`vB01Surface.z`:y(e.name).toFixed(1);e.onBeforeCompile=function(e,t){i.call(this,e,t),Object.assign(e.uniforms,d),e.fragmentShader=r+e.fragmentShader.replace(`#include <lights_fragment_end>`,`
+      ${d.b01SkyField?`irradiance *= skyVisibility(b01Street(cameraPosition - transpose(mat3(viewMatrix)) * vViewPosition));`:``}
       #include <lights_fragment_end>
       mat3 toWorld = transpose(mat3(viewMatrix));
       totalEmissiveRadiance += b01Light(b01Street(cameraPosition - toWorld * vViewPosition),
         b01Street(toWorld * normal), material.diffuseColor * (1. - material.metalness) * RECIPROCAL_PI, ${o});
-    `)},e.customProgramCacheKey=()=>`${a}:gl-light:${o}`}var d=`
+    `)},e.customProgramCacheKey=()=>`${a}:gl-light:${o}`}var m=`
 varying vec3 direction;
 void main() {
   vec3 view = (inverse(projectionMatrix) * vec4(position.xy, 0.5, 1.0)).xyz;
@@ -59,7 +60,7 @@ void main() {
   #else
     gl_Position = vec4(position.xy, 1.0, 1.0);
   #endif
-}`,p=`
+}`,u=`
 varying vec3 direction;
 uniform vec3 sun;
 uniform float seconds, coverage;
@@ -137,5 +138,5 @@ void main() {
   gl_FragColor = vec4(mix(sky,ground,smoothstep(.003,.09,-ray.y)),1.);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
-}`;function u(e,m,n){let a={volume:{value:t()},sun:{value:m.clone()},seconds:{value:0},hour:{value:new o(0,0,0,0)},coverage:{value:n}},c=new i({uniforms:a,vertexShader:d,fragmentShader:p,depthWrite:!1}),_=new s(new r(2,2),c);return _.name=`Летнее небо`,_.frustumCulled=!1,_.renderOrder=5e3,_.raycast=()=>{},{mesh:_,relight(e,m,n){a.sun.value.copy(e),a.hour.value.fromArray(m),a.coverage.value=n},update(e,m){a.seconds.value=e,a.sun.value.copy(m)},dispose(){a.volume.value.dispose(),_.geometry.dispose(),c.dispose()}}}async function f(r,i){let o=r.getContext(`webgl2`,{alpha:!1,antialias:!0,powerPreference:`high-performance`});if(!o||o.isContextLost())throw Error(`WebGL 2 недоступен`);let s=new e({canvas:r,context:o}),c=Math.min(s.capabilities.maxTextureSize,o.getParameter(o.MAX_RENDERBUFFER_SIZE)),_={maximumTexture:c,fallback:!0,errors:[]};return r.addEventListener(`webglcontextlost`,e=>{i(`lost`,Error(e.statusMessage||`Потерян контекст WebGL 2`))},{once:!0}),s.debug.onShaderError=(e,m,n,r)=>{let a=[e.getProgramInfoLog(m),e.getShaderInfoLog(n),e.getShaderInfoLog(r)].filter(Boolean).join(`
-`)||`Ошибка шейдера WebGL 2`;_.errors.length<6&&_.errors.push(a),i(`render`,Error(a))},{id:`webgl2`,maxAnisotropy:s.capabilities.getMaxAnisotropy(),renderer:s,maximumTexture:c,stats:_,name:`WebGL 2`,report:i,sky:u,prepare(e){!o.getExtension(`EXT_color_buffer_float`)&&!o.getExtension(`EXT_color_buffer_half_float`)&&(e.scene.environment=null),function(e,r){let i=new m(1,1,1),{windows:o=[],meshes:s=0}=e.openings??{},c=e.front109?y:b,_=g(c.length),v={value:0},t;if(e.openings){let{data:e,width:m,height:r}=x(o),i=new n(e,m,r);i.minFilter=i.magFilter=a,i.needsUpdate=!0,t={b01Power:v,b01Lamps:{value:new Float32Array(c.flat())},b01Windows:{value:i}}}let h=new Set;r.glass=0,e.model.traverse(e=>{if(e.isMesh)for(let m of[].concat(e.material))h.has(m)||(h.add(m),m.uniforms?.glassTint?(m.uniforms.glassTint.value=i,r.glass++):t&&m.isMeshStandardMaterial&&l(m,e.geometry.hasAttribute(`b01Surface`),t,_))}),r.materials=h.size;let d=o.filter(e=>e.level).length;e.lanterns={stats:{fixtures:c.length,glass:s,upper:d,lower:o.length-d},set(e){v.value=e.sky[3],i.fromArray(e.glass)}}}(e,_)},warm(e){return s.compileAsync(e.scene,e.camera)}}}export{f as createGl};
+}`;function p(e,t,d){let a={volume:{value:h()},sun:{value:t.clone()},seconds:{value:0},hour:{value:new o(0,0,0,0)},coverage:{value:d}},c=new i({uniforms:a,vertexShader:m,fragmentShader:u,depthWrite:!1}),S=new s(new r(2,2),c);return S.name=`Летнее небо`,S.frustumCulled=!1,S.renderOrder=5e3,S.raycast=()=>{},{mesh:S,relight(e,t,d){a.sun.value.copy(e),a.hour.value.fromArray(t),a.coverage.value=d},update(e,t){a.seconds.value=e,a.sun.value.copy(t)},dispose(){a.volume.value.dispose(),S.geometry.dispose(),c.dispose()}}}async function l(r,i){let o=r.getContext(`webgl2`,{alpha:!1,antialias:!0,powerPreference:`high-performance`});if(!o||o.isContextLost())throw Error(`WebGL 2 недоступен`);let s=new e({canvas:r,context:o}),c=Math.min(s.capabilities.maxTextureSize,o.getParameter(o.MAX_RENDERBUFFER_SIZE)),v={maximumTexture:c,fallback:!0,errors:[]};return r.addEventListener(`webglcontextlost`,e=>{i(`lost`,Error(e.statusMessage||`Потерян контекст WebGL 2`))},{once:!0}),s.debug.onShaderError=(e,t,d,r)=>{let a=[e.getProgramInfoLog(t),e.getShaderInfoLog(d),e.getShaderInfoLog(r)].filter(Boolean).join(`
+`)||`Ошибка шейдера WebGL 2`;v.errors.length<6&&v.errors.push(a),i(`render`,Error(a))},{id:`webgl2`,maxAnisotropy:s.capabilities.getMaxAnisotropy(),compressedTiles:[`WEBGL_compressed_texture_astc`,`WEBGL_compressed_texture_etc`,`EXT_texture_compression_bptc`,`WEBGL_compressed_texture_s3tc`].some(e=>s.extensions.has(e)),renderer:s,maximumTexture:c,stats:v,name:`WebGL 2`,report:i,sky:p,prepare(e){!o.getExtension(`EXT_color_buffer_float`)&&!o.getExtension(`EXT_color_buffer_half_float`)&&(e.scene.environment=null),function(e,r){e.profile.stablePrograms&&(r.layoutVariants=function(e){let t=new Map,d=0;return e.traverse(e=>{let r=e.material;if(!e.isMesh||e.isSkinnedMesh||!e.layers.isEnabled(0)||!r.isMeshStandardMaterial||r.transparent||!r.name.startsWith(`B01.`))return;let{tangent:i,color:a}=e.geometry.attributes,o=+!!e.isInstancedMesh|(i&&(r.normalMap||r.anisotropy>0)?2:0)|(r.vertexColors&&a?.itemSize===4?4:0),s=t.get(r);if(s||(s=new Map([[o,r]]),t.set(r,s)),!s.has(o)){let e=r.clone();e.onBeforeCompile=r.onBeforeCompile,e.customProgramCacheKey=r.customProgramCacheKey,s.set(o,e),d++}e.material=s.get(o)}),d}(e.model));let i=new t(1,1,1),{windows:o=[],meshes:s=0}=e.openings??{},c=e.front109?b:x,v=_(c.length)+(e.skyField?n:``),y={value:0},h;if(e.openings){let{data:t,width:r,height:i}=S(o),s=new d(t,r,i);s.minFilter=s.magFilter=a,s.needsUpdate=!0,h={...e.skyField&&{b01SkyField:{value:e.skyField}},b01Power:y,b01Lamps:{value:new Float32Array(c.flat())},b01Windows:{value:s}}}let g=new Set;r.glass=0,e.model.traverse(e=>{if(e.isMesh)for(let t of[].concat(e.material))g.has(t)||(g.add(t),t.uniforms?.glassTint?(t.uniforms.glassTint.value=i,r.glass++):h&&t.isMeshStandardMaterial&&f(t,e.geometry.hasAttribute(`b01Surface`),h,v))}),r.materials=g.size;let m=o.filter(e=>e.level).length;e.lanterns={stats:{fixtures:c.length,glass:s,upper:m,lower:o.length-m},set(e){y.value=e.sky[3],i.fromArray(e.glass)}}}(e,v)},warm(e){return s.compileAsync(e.scene,e.camera)}}}export{l as createGl};
