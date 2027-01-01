@@ -31,6 +31,7 @@ const fragmentShader = /* glsl */ `
     varying vec4 paneEdges;
   #endif
   uniform sampler2D probeMap;
+  uniform vec3 glassTint;
   uniform sampler2D alternateMap;
   uniform vec3 probePosition;
   uniform vec3 alternatePosition;
@@ -124,7 +125,7 @@ const fragmentShader = /* glsl */ `
     #ifdef HAND_GLASS
       veiling = mix(veiling,vec3(.27,.236,.175),smoothstep(.0,.064,dust));
     #endif
-    gl_FragColor = vec4((reflection * fresnel + veiling * scatter) / max(alpha, 0.001), alpha);
+    gl_FragColor = vec4(glassTint * (reflection * fresnel + veiling * scatter) / max(alpha, 0.001), alpha);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
   }
@@ -187,6 +188,7 @@ function paneMaterial(probe, texture, side, tuned, alternate, alternateTexture, 
     uniforms: {
       ...(grain && {grain:{value:grain},surfaceWear:{value:wear}}),
       probeMap: { value: texture }, probePosition: { value: fromLocal(s, t, z) },
+      glassTint: { value: new Vector3(1, 1, 1) },
       streetAlong: { value: ALONG }, streetAcross: { value: ACROSS },
       probePlane: { value: glassFacadePlane(optical) },
       gain: { value: optical.gain ?? 1 }, haze: { value: optical.haze ?? 0.015 },

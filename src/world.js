@@ -284,7 +284,7 @@ export class World {
       mark('joinery');
     }
     if (this.textureQuality > 1) {
-      const strength = Math.min(this.renderer.getMaxAnisotropy(), this.textureQuality);
+      const strength = Math.min(this.renderer.capabilities?.getMaxAnisotropy?.() ?? this.renderer.getMaxAnisotropy(), this.textureQuality);
       for(const field of Object.values(finishTiles?.relief??{}))field.anisotropy=strength;
       this.model.traverse((node) => {
         if (!node.isMesh) return;
@@ -295,7 +295,7 @@ export class World {
         }
       });
     }
-    if(this.optics)this.openings=locateWindows(results[models.indexOf(this.profile.model)].scene);
+    if(this.optics || this.renderer.isWebGLRenderer)this.openings=locateWindows(results[models.indexOf(this.profile.model)].scene);
     if (glass?.hide) {
       this.model.traverse((node) => {
         if (node.isMesh && node.material?.name === 'B01.Glass') node.visible = false;
@@ -575,7 +575,7 @@ export class World {
   }
 
   render(dt, walking, sceneTime) {
-    this.renderer.updateFrame();
+    this.renderer.updateFrame?.();
     if (sceneTime !== undefined) {
       if (sceneTime !== this.animationTime || (this.streetLife && this.streetLife.active !== this.living)) {
         this.setAnimationTime(sceneTime);

@@ -14,7 +14,7 @@ Linger near the theatre or pharmacy and you can hear people talking quietly. A m
 
 I used photographs, postcards and maps of Orenburg to reconstruct the street. Some shop signs and interiors are my interpretation of details that are hard to see in the photographs. The place cards include notes and links to historical sources.
 
-Use a browser with WebGPU and hardware acceleration enabled. The opening screen loads the models, textures, street sounds and narration. Tap “Со звуком” before entering to start muted.
+The walk prefers WebGPU and automatically switches to WebGL 2 with simpler shadows and reflections and no cinematic post-processing if WebGPU is unavailable. Enable hardware acceleration in your browser. Append `?renderer=webgl2` to force compatibility mode. The opening screen loads the models, textures, street sounds and narration. Tap “Со звуком” before entering to start muted.
 
 **On a phone**, use the stick on the left to walk and swipe on the right to look around. Both gestures work at once. Tap a gold marker to hear its story. Tap “Карта” for a street map or the gear next to it for settings and fullscreen mode.
 

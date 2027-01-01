@@ -1,9 +1,9 @@
 const modes = new Set(['auto','high','balanced','low']);
 const caps = {auto:2560*1440, high:Infinity, balanced:1920*1080, low:1440*810};
 
-export function selectQuality(profile, requested, { smallDevice=false } = {}) {
+export function selectQuality(profile, requested, { smallDevice=false, gl=false } = {}) {
   const mode = modes.has(requested) ? requested : 'auto';
-  const tier = mode === 'auto' ? (smallDevice ? 'balanced' : 'high') : mode;
+  const tier = mode === 'auto' ? (gl ? 'low' : smallDevice ? 'balanced' : 'high') : mode;
   if (!profile.streetBatches) return { mode:'high',tier:'high',profile,enabled:false };
   const settings = {...profile};
   if (tier === 'balanced') {

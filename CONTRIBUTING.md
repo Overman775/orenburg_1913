@@ -6,7 +6,7 @@ Use Node.js 24 and Git. Run `npm ci`, then `npm run dev`. The development server
 
 | Path | Contents |
 | --- | --- |
-| `src/` | WebGPU rendering, navigation, UI, stories and audio logic |
+| `src/` | WebGPU and WebGL 2 rendering, navigation, UI, stories and audio logic |
 | `public/project.json` | The active scene and asset paths |
 | `public/scene/` | Street and character data, reflection maps and detail levels |
 | `public/life/`, `public/sounds/` | Animation tracks, street sounds and Russian narration |
@@ -16,7 +16,7 @@ Use Node.js 24 and Git. Run `npm ci`, then `npm run dev`. The development server
 
 Numbers in asset names identify compatible parts of the same scene. The street, character models and pedestrian tracks are stored as independently compressed gzip blocks. The manifest records the block size, total length and SHA-256 digest of each uncompressed stream. See [the test reader](tests/scene.mjs) for an example of reassembling and checking a stream.
 
-Keep all runtime paths relative to the document. Check changes with `npm run check`. For interactive debugging, `npm run test:watch` reruns affected tests. For a full check, `npm run verify` also opens the built site under `/orenburg_1913/` using an installed WebGPU-capable Google Chrome. The browser test covers the tour and the walk on desktop and in Chromium touch emulation. It checks silent audio preparation, simultaneous movement and turning, cancellation, the map, settings and fullscreen in both orientations. It saves no screenshots or video.
+Keep all runtime paths relative to the document. Check changes with `npm run check`. For interactive debugging, `npm run test:watch` reruns affected tests. For a full check, `npm run verify` also opens the built site under `/orenburg_1913/` using an installed WebGPU-capable Google Chrome. The browser test covers the tour and the walk on desktop and in Chromium touch emulation. It checks silent audio preparation, simultaneous movement and turning, cancellation, the map, settings and fullscreen in both orientations. It also checks WebGL 2 fallback and the retry screen when both APIs are unavailable. It saves no screenshots or video.
 
 ## Research photographs
 

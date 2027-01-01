@@ -4,6 +4,7 @@ import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {chromium} from 'playwright';
 import {preview} from 'vite';
+import {checkWebGL} from './webgl.mjs';
 import {checkMobile} from './mobile.mjs';
 import lengths from '../src/guide-times105.json' with {type:'json'};
 
@@ -145,6 +146,7 @@ try {
   console.log('WebGPU · 17 silent preloads, sound, film, sources, walk, fullscreen, 11 stops and lighting OK · '+url);
   await page.close();
   await checkMobile(browser,url,observeAudio);
+  await checkWebGL(browser,url);
 } catch(error) {
   if(errors.length) console.error(errors.slice(0,8));
   throw error;

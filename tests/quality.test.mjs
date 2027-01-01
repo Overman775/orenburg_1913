@@ -10,6 +10,8 @@ test('Облегчение отрисовки не меняет модель, р
   assert.equal(lite.occlusion,0);
   assert.equal(lite.cast,original.cast);
   assert.equal(lite.model,original.model);
+  assert.equal(selectQuality(original,'auto',{gl:true}).tier,'low');
+  assert.equal(selectQuality(original,'high',{gl:true}).tier,'high');
   assert.equal(selectQuality(original,'invalid').mode,'auto');
   assert.equal(selectQuality(original,'high').profile.occlusion,1.5);
   assert.equal(selectQuality(original,'auto',{smallDevice:true}).tier,'balanced');

@@ -149,9 +149,18 @@ function message(title, detail, canRetry = false) {
 
 function graphicsFailure(code,error) {
   if(failed)return;
-  if(error)console.warn('WebGPU',error);
+  const backend=el.viewer.dataset.renderer;
+  if(error)console.warn(backend,error);
+  // Once the world owns device resources, retry in a clean document once.
+  if(backend==='webgpu' && !el.viewer.dataset.ready){
+    failed=true;
+    const url=new URL(location.href);
+    url.searchParams.set('renderer','webgl2');
+    location.replace(url);
+    return;
+  }
   el.viewer.dataset.graphicsError=code;
-  const [title,detail]=gpuNotice(code);
+  const [title,detail]=gpuNotice(code,backend);
   message(title,detail,true);
 }
 
@@ -175,7 +184,7 @@ function syncWalkUI() {
 function resize() {
   if (world) {
     if (graphics?.enabled && !(requestedDpr > 0)) {
-      const mode = graphics.mode === 'auto' && graphics.tier === 'balanced' ? 'balanced' : graphics.mode;
+      const mode = graphics.mode === 'auto' && graphics.tier !== 'high' ? graphics.tier : graphics.mode;
       dpr = displayScale(mode,el.stage.clientWidth,el.stage.clientHeight,window.devicePixelRatio,automatic?.scale);
     }
     if (navigating) world.camera.fov = walkFov(el.stage.clientWidth/Math.max(1,el.stage.clientHeight));
@@ -646,8 +655,8 @@ function metrics(metadata, readyMilliseconds) {
         buffer: { width: canvas.width, height: canvas.height, dpr },
         graphics: { mode:graphics.mode, tier:graphics.tier, scale:automatic?.scale ?? 1 },
         device, render: { ...render }, memory: { ...memory },
-        rendererBackend: 'webgpu',
-        webgpu: world.gpu.stats,
+        rendererBackend: el.viewer.dataset.renderer,
+        [el.viewer.dataset.renderer]: world.gpu.stats,
         ground: world.ground?.stats,
         joinery: world.joinery,
         masonry: world.masonry?.stats,
@@ -979,17 +988,45 @@ function setupGraphics() {
 }
 
 async function boot() {
-  if (!window.isSecureContext) return graphicsFailure('insecure');
-  if (!navigator.gpu?.requestAdapter) return graphicsFailure('unavailable');
-  progress(.025,'Проверяем WebGPU');
   let gpu;
-  try {
-    const {createGpu}=await import('./gpu/renderer.js');
-    gpu=await startGpu(()=>createGpu(el.scene,graphicsFailure));
-  } catch(error) {return graphicsFailure('unavailable',error);}
+  if(options.get('renderer')!=='webgl2' && window.isSecureContext && navigator.gpu?.requestAdapter){
+    progress(.025,'Проверяем WebGPU');
+    let active=true, earlyError;
+    const report=(code,error)=>{
+      if(!active)return;
+      if(!gpu)earlyError=error??new Error(code);
+      else graphicsFailure(code,error);
+    };
+    const canvas=el.scene;
+    try {
+      gpu=await startGpu(async()=>{
+        const {createGpu}=await import('./gpu/renderer.js');
+        const result=await createGpu(canvas,report);
+        if(!active)result.renderer.dispose();
+        return result;
+      });
+      if(earlyError)throw earlyError;
+    }catch(error){
+      active=false;
+      gpu?.renderer.dispose();
+      gpu=null;
+      console.warn('WebGPU → WebGL 2',error);
+      // A canvas that acquired a WebGPU context cannot switch context type.
+      el.scene=canvas.cloneNode(false);
+      canvas.replaceWith(el.scene);
+    }
+  }
+  const gl=!gpu;
+  el.viewer.dataset.renderer=gl?'webgl2':'webgpu';
+  el.backend.textContent=gl?'WebGL 2':'WebGPU';
+  if(gl){
+    progress(.03,'Проверяем WebGL 2');
+    try{
+      const {createGl}=await import('./gl/renderer.js');
+      gpu=await createGl(el.scene,graphicsFailure);
+    }catch(error){return graphicsFailure('unavailable',error);}
+  }
   if(failed)return;
-  el.viewer.dataset.renderer='webgpu';
-  el.backend.textContent='WebGPU';
   const config = await readJSON('./project.json?rev=' + import.meta.env.VITE_PROJECT_REV);
   mark('manifest');
   const requestedProfile = options.get('profile') ?? config.defaultProfile;
@@ -997,7 +1034,7 @@ async function boot() {
   const sourceProfile = Object.hasOwn(config.profiles, key) ? config.profiles[key] : null;
   if (!sourceProfile) throw new Error(`Профиль «${key}» отсутствует`);
   const smallDevice=navigator.deviceMemory<=4||(navigator.hardwareConcurrency??8)<=4;
-  graphics = selectQuality(sourceProfile,options.get('quality'),{smallDevice});
+  graphics = selectQuality(sourceProfile,options.get('quality'),{smallDevice,gl});
   const profile = graphics.profile;
   const buffers=new Map();
   const soundReady=graphics.enabled && !clean && window.AudioContext
@@ -1063,7 +1100,7 @@ async function boot() {
   const skinCulling = qa ? options.get('skinCull') === '1' : Boolean(liveProfile && profile.skinBounds);
   const farSections = qa && options.has('farSections') ? options.get('farSections') === '1' : profile.useFarSections === true;
   if (skinCulling && profile.skinBounds && !metadata.skinBounds) metadata.skinBounds = await readJSON(profile.skinBounds);
-  const tone = (qa ? options.get('tone') : null) ?? profile.tone;
+  const tone = gl ? 'three-agx' : (qa ? options.get('tone') : null) ?? profile.tone;
   let savedLook;
   if(!qa&&!clean)try{savedLook=localStorage;}catch{ /* local preferences are optional */ }
   const optics=key==='b01'&&tone==='blender-agx'?new OpticsState({
@@ -1140,7 +1177,7 @@ async function boot() {
   if(summer)world.summer=summer.api.makeSummer111(world,summer.forms,options,savedLook);
   let hourStorage;
   if(!qa&&!clean)try{hourStorage=sessionStorage;}catch{/* optional */}
-  if(optics)changeLight(world,readHour(options,hourStorage));
+  if(optics||gl)changeLight(world,readHour(options,hourStorage));
   mark('world');
   const precompile = (qa && options.has('warm') ? options.get('warm') === '1' : profile.warmMaterials)
     ? world.warmMaterials().then(()=>mark('shaders')) : null;
@@ -1208,7 +1245,7 @@ async function boot() {
     });
   }
   const restored = setupGraphics();
-  if(optics&&!clean){
+  if((optics||gl)&&!clean){
     imageControls=installImageControls({el,state:optics,storage:savedLook,summer:world.summer,hideDrawers(){resetTouch?.(); drawer();},
       initialHour:world.period,setHour(name){
         if(!changeLight(world,name))return;
@@ -1255,7 +1292,7 @@ async function boot() {
     el.viewer.classList.add('preparing-walk');
     try{
       await Promise.all([
-        world.renderer.backend.device.queue.onSubmittedWorkDone(),
+        world.renderer.backend?.device.queue.onSubmittedWorkDone(),
         new Promise(requestAnimationFrame)
       ]);
     }finally{
@@ -1381,6 +1418,10 @@ async function boot() {
 
 boot().catch((error) => {
   if(failed)return;
+  if(el.viewer.dataset.renderer==='webgpu' &&
+     /WebGPU|GPUDevice|GPUPipeline|GPUTexture|WGSL/i.test(error.name+' '+error.message)){
+    return graphicsFailure('render',error);
+  }
   console.error(error);
   message('Не удалось открыть сцену', error.message, true);
 });

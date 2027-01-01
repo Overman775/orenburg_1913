@@ -28,10 +28,10 @@ function flatMaterial(source) {
   material.color.setScalar(1);
   material.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute vec3 b01Surface;\nvarying vec2 vB01Surface;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvB01Surface = b01Surface.xy;');
+      .replace('#include <common>', '#include <common>\nattribute vec3 b01Surface;\nvarying vec3 vB01Surface;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvB01Surface = b01Surface;');
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec2 vB01Surface;')
+      .replace('#include <common>', '#include <common>\nvarying vec3 vB01Surface;')
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = vB01Surface.x;')
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = vB01Surface.y;');
   };

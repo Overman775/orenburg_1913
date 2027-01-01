@@ -1,12 +1,15 @@
-// The archive contains the previous dual build. A public page never redirects
-// to another renderer, including when the OS revokes a running GPU device.
 export function hardwareAvailable(adapter) {
   if (!adapter || adapter.isFallbackAdapter || adapter.info?.isFallbackAdapter) return false;
   const { vendor, architecture, description } = adapter.info ?? {};
   return !/swiftshader|llvmpipe|warp\b|software/i.test([vendor,architecture,description].join(' '));
 }
 
-export function gpuNotice(code) {
+export function gpuNotice(code,backend) {
+  if(backend==='webgl2'&&code!=='lost'){
+    if(code==='render')return ['WebGL 2 прервал показ','Попробуйте перезапустить прогулку с низким качеством графики.'];
+    return ['Не удалось запустить 3D-прогулку',
+      'Нужен WebGPU или WebGL 2. Включите аппаратное ускорение или попробуйте другой браузер.'];
+  }
   if (code==='insecure') return ['Для WebGPU нужен защищённый адрес',
     'Откройте прогулку через локальный ярлык или по ссылке с HTTPS.'];
   if (code==='lost') return ['Связь с видеокартой прервалась',

@@ -110,7 +110,7 @@ export function installImageControls({el, state, storage, summer, hideDrawers, r
     for(const b of buttons)b.setAttribute('aria-expanded','false');
     if(focus)focusScene();
   }
-  for(const b of buttons){
+  if(state)for(const b of buttons){
     b.hidden=false;
     b.addEventListener('click',event=>{
       if(!panel.hidden)return close(true);
@@ -144,7 +144,7 @@ export function installImageControls({el, state, storage, summer, hideDrawers, r
       if(!clock.hidden)selected().focus({preventScroll:true});
       return true;
     }
-    if(event.code==='KeyV'&&!event.altKey&&!event.ctrlKey&&!event.metaKey&&!event.repeat){
+    if(state&&event.code==='KeyV'&&!event.altKey&&!event.ctrlKey&&!event.metaKey&&!event.repeat){
       event.preventDefault();
       set(state.mode==='art'?'normal':'art');
       if(strength.disabled&&event.target===strength)normal.focus({preventScroll:true});
@@ -161,6 +161,6 @@ export function installImageControls({el, state, storage, summer, hideDrawers, r
     }
     return panel.contains(event.target);
   }
-  display();
+  if(state)display();
   return {key,close,choose};
 }

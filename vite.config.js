@@ -45,7 +45,8 @@ export default defineConfig(({command, mode, isPreview}) => {
     build: {
       target: 'es2022',
       rolldownOptions: {
-        output: {codeSplitting: {groups: [
+        output: {codeSplitting: {includeDependenciesRecursively: false, groups: [
+          {name: 'three-gl', priority: 20, test: /three\.module\.js$/},
           {name: 'three-gpu', priority: 20, test: /[\\/]three[\\/]build[\\/]three\.(webgpu|tsl|nodes)/},
           {name: 'three', test: /[\\/]node_modules[\\/]three[\\/](src|build)[\\/]/},
         ]}},
