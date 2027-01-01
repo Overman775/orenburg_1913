@@ -1,4 +1,4 @@
-import{n as e}from"./three-gl-BMlSJTc7.js";import{Ar as t,E as d,Yt as r,ar as i,gt as a,jr as o,kt as s}from"./three-bXVVCzvA.js";import{r as c}from"./coordinates-nZuflmxK.js";import{S,b,n,v,x,y}from"./index-iGRfS1YO.js";import{t as h}from"./summer-sky-B1gMbAgj.js";var g=c(1,0,0),_=e=>`
+import{n as e}from"./three-gl-BMlSJTc7.js";import{Ar as t,E as d,Yt as r,ar as i,gt as a,jr as o,kt as s}from"./three-bXVVCzvA.js";import{r as c}from"./coordinates-nZuflmxK.js";import{S,b,n,v,x,y}from"./index-B-k0MuzE.js";import{t as h}from"./summer-sky-B1gMbAgj.js";var g=c(1,0,0),_=e=>`
   uniform float b01Power;
   uniform sampler2D b01Windows;
   uniform vec4 b01Lamps[${e}];
