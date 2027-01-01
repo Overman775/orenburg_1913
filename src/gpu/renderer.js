@@ -8,6 +8,19 @@ import { hardwareAvailable } from '../renderer-policy.js';
 import { setStreetLights } from './lamplight.js';
 import { gpuGlass } from './window.js';
 
+// Three r188 widens joint indices during WebGPU upload, after caching the
+// vertex layout. Do it before the first draw so swapping only the LOD index
+// doesn't rebuild every material on a rig. LODs share the attribute object.
+export function prepareSkinIndices(meshes) {
+  for (const mesh of meshes) {
+    const joints=mesh.geometry.getAttribute('skinIndex');
+    if (!joints || joints.normalized || joints.isInterleavedBufferAttribute) continue;
+    if (joints.array instanceof Uint8Array || joints.array instanceof Uint16Array) {
+      joints.array=new Uint32Array(joints.array);
+    }
+  }
+}
+
 export async function createGpu(canvas,report) {
   const adapter=await navigator.gpu?.requestAdapter();
   if(!hardwareAvailable(adapter))throw Error('Аппаратный WebGPU недоступен');
@@ -45,6 +58,7 @@ export async function createGpu(canvas,report) {
   renderer.toneMapping=0;
   const name=['WebGPU', [hardware.vendor,hardware.architecture].filter(Boolean).join(' ')].filter(Boolean).join(' · ');
   function prepare(world){
+    if (world.geometryLod) prepareSkinIndices(world.skinnedMeshes);
     world.camera.coordinateSystem=WebGPUCoordinateSystem;
     // Use the same projection convention immediately, including the first
     // frame whose unjittered projection is saved for motion reprojection.

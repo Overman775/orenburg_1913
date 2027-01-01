@@ -555,7 +555,7 @@ export class World {
     this.renderer.shadowMap.needsUpdate = true;
   }
 
-  render(dt, walking, sceneTime) {
+  render(dt, walking, sceneTime, warmCast = false) {
     this.renderer.updateFrame?.();
     if (sceneTime !== undefined) {
       if (sceneTime !== this.animationTime || (this.streetLife && this.streetLife.active !== this.living)) {
@@ -582,9 +582,9 @@ export class World {
     const height=this.canvas ? Math.round(this.canvas.height*(this.renderScale??1)) : 1080;
     this.distanceDetail?.apply(this.camera,height);
     this.garden107?.update(this.camera);
-    if(this.geometryLod?.apply(this.camera,height,this.lodActorBounds,this.liveTier))this.requestDynamicShadow();
+    if(this.geometryLod?.apply(this.camera,height,this.lodActorBounds,this.liveTier,warmCast))this.requestDynamicShadow();
     if(this.distantPeople?.(height,this.camera,this.streetLife,this.liveTier))this.requestDynamicShadow();
-    this.equipage108?.update(this.camera);
+    this.equipage108?.update(this.camera,warmCast);
     for (const sections of this.farSections ?? []) sections.apply(this.camera);
     if (this.streetBatches) {
       this.camera.updateMatrixWorld();

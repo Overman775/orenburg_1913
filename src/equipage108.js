@@ -141,9 +141,9 @@ export function equip108(meshes,motion,gear,parts,maps){
   const p=new Vector3();
   Object.defineProperty(stat,'drawn',{enumerable:true,get:()=>list[0].visible?
     list.reduce((n,m)=>n+m.geometry.index.count/3,trim.visible?stat.details:0):0});
-  return {stat,trim,update(camera){
+  return {stat,trim,update(camera,warmCast=false){
     p.setFromMatrixPosition(path.matrixWorld);
-    trim.visible=list[0].visible&&p.distanceToSquared(camera.position)<19*19;
+    trim.visible=list[0].visible&&(warmCast||p.distanceToSquared(camera.position)<19*19);
   }};
 }
 

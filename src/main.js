@@ -664,7 +664,10 @@ function warmFilmFrame(world) {
     const first=filmFrame(0,camera.aspect);
     positionFilmCamera(camera,first);
     world.optics?.reset('mode');
-    world.render(0,true,first.time);
+    // Frustum culling alone doesn't cover buttons, eyes or the carriage
+    // trim. Include those pipelines in the hidden frame on full WebGPU.
+    const warmCast=world.driver.id==='webgpu' && !world.profile.lightAssets;
+    world.render(0,true,first.time,warmCast);
   }finally{
     for(const mesh of culled)mesh.frustumCulled=true;
     camera.position.copy(eye);

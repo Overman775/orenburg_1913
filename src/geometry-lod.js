@@ -117,7 +117,7 @@ export class GeometryLod {
     }
   }
 
-  apply(camera, height, actorBounds, tier='high') {
+  apply(camera, height, actorBounds, tier='high', warmCast=false) {
     const pixelsPerMeterAtUnitDistance = height / (2 * Math.tan(MathUtils.degToRad(camera.getEffectiveFOV()) * 0.5));
     const { stats, distances } = this;
     // Keep each profile's minimum distances at 1080p. A zoom lens or larger
@@ -141,7 +141,7 @@ export class GeometryLod {
       // not affect the picking layer, shadow caster, path or audio emitter.
       if(entry.tiny){
         const pixels=tier==='minimal'?109:tier==='low'?84:56;
-        const far=distance>Math.max(12,1.7*pixelsPerMeterAtUnitDistance/pixels)*(entry.hidden?.86:1);
+        const far=!warmCast && distance>Math.max(12,1.7*pixelsPerMeterAtUnitDistance/pixels)*(entry.hidden?.86:1);
         if(far!==entry.hidden){
           if(far)entry.mesh.layers.disable(0);
           else entry.mesh.layers.enable(0);
