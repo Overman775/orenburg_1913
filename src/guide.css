@@ -82,8 +82,8 @@
 #large-plan[open] ~ #walk-bar {visibility:hidden;}
 @media (pointer:fine) {
   #place-card {bottom:80px;}
-  .viewer:has(.drawer:not([hidden]),#look-panel:not([hidden])) #walk-bar {z-index:1;}
-  .viewer[data-mode=walk]:not(.hud-off) :is(.drawer,#look-panel) {max-height:calc(100dvh - var(--drawer-top,85px) - 82px);}
+  .viewer:has(.drawer:not([hidden])) #walk-bar {z-index:1;}
+  .viewer[data-mode=walk]:not(.hud-off) .drawer {max-height:calc(100dvh - var(--drawer-top,85px) - 82px);}
 }
 @media(max-width:1040px) {
   #street-map {width:219px;font-size:.86rem;}

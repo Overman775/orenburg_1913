@@ -54,6 +54,10 @@ function geometryView(full, index) {
   return geometry;
 }
 
+export function isSmallAccent(material){
+  return /^ACT\.(Sclera|Limbus|Iris\w+|EyeCore|Cornea|Button|PinBrass|MotherPearl|ShoeTrim|ChestnutHi|Horn)$/.test(material.name);
+}
+
 export class GeometryLod {
   constructor() {
     this.entries = [];
@@ -82,7 +86,8 @@ export class GeometryLod {
       finally { this.geometry = displayed; }
     };
     const sphere = actor ? null : new Sphere().copy(original.boundingSphere).applyMatrix4(mesh.matrixWorld);
-    this.entries.push({ mesh, original, levels, sphere, actor, person, current: -1, scale: mesh.matrixWorld.getMaxScaleOnAxis() });
+    const tiny=person && mesh.layers.isEnabled(0) && isSmallAccent(mesh.material);
+    this.entries.push({ mesh, original, levels, sphere, actor, person, tiny, hidden:false, current: -1, scale: mesh.matrixWorld.getMaxScaleOnAxis() });
     this.protectedMeshes.add(mesh);
     if (person) this.stats.peopleParts++;
     this.stats.registered++;
@@ -112,7 +117,7 @@ export class GeometryLod {
     }
   }
 
-  apply(camera, height, actorBounds) {
+  apply(camera, height, actorBounds, tier='high') {
     const pixelsPerMeterAtUnitDistance = height / (2 * Math.tan(MathUtils.degToRad(camera.getEffectiveFOV()) * 0.5));
     const { stats, distances } = this;
     // Keep each profile's minimum distances at 1080p. A zoom lens or larger
@@ -120,7 +125,7 @@ export class GeometryLod {
     const lens = Math.max(1, pixelsPerMeterAtUnitDistance / 1080);
     let shadowChanged = false;
     distances.clear();
-    stats.reduced = stats.trianglesRemoved = 0;
+    stats.reduced = stats.trianglesRemoved = stats.smallPartsHidden = 0;
     for (const entry of this.entries) {
       let distance = distances.get(entry.actor);
       if (!entry.actor) {
@@ -131,6 +136,18 @@ export class GeometryLod {
         const bounds = this.sphere.copy(group.sphere).applyMatrix4(group.anchor.matrixWorld);
         distance = camera.position.distanceTo(bounds.center) - bounds.radius;
         distances.set(entry.actor, distance);
+      }
+      // Hide only subpixel accents, never a person or a silhouette. Do
+      // not affect the picking layer, shadow caster, path or audio emitter.
+      if(entry.tiny){
+        const pixels=tier==='minimal'?109:tier==='low'?84:56;
+        const far=distance>Math.max(12,1.7*pixelsPerMeterAtUnitDistance/pixels)*(entry.hidden?.86:1);
+        if(far!==entry.hidden){
+          if(far)entry.mesh.layers.disable(0);
+          else entry.mesh.layers.enable(0);
+          entry.hidden=far;
+        }
+        if(far)stats.smallPartsHidden++;
       }
       let desired = -1;
       for (let level = 0; level < entry.levels.length; level++) {

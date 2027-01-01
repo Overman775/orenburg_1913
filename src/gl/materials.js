@@ -1,5 +1,6 @@
 import { DataTexture, LinearFilter, Vector3 } from 'three';
 import { fromLocal } from '../coordinates.js';
+import { fieldGLSL } from '../baked-sky.js';
 import { field, luminousKind, nightLamps, streetLamps, windowField } from '../window-field.js';
 
 // One atlas for both floors and the same lantern centres as the WebGPU
@@ -61,6 +62,7 @@ function installLighting(material, flat, uniforms, light) {
     previous.call(this, shader, renderer);
     Object.assign(shader.uniforms, uniforms);
     shader.fragmentShader = light + shader.fragmentShader.replace('#include <lights_fragment_end>', `
+      ${uniforms.b01SkyField ? 'irradiance *= skyVisibility(b01Street(cameraPosition - transpose(mat3(viewMatrix)) * vViewPosition));' : ''}
       #include <lights_fragment_end>
       mat3 toWorld = transpose(mat3(viewMatrix));
       totalEmissiveRadiance += b01Light(b01Street(cameraPosition - toWorld * vViewPosition),
@@ -70,11 +72,42 @@ function installLighting(material, flat, uniforms, light) {
   material.customProgramCacheKey = () => `${key}:gl-light:${kind}`;
 }
 
+// WebGLRenderer keeps the last program layout on the material. Shared
+// ironwork and mouldings mix tangent-space and plain vertices in every
+// camera view. Cache one material per layout without copying any texture.
+export function splitLayouts(root){
+  const families=new Map();
+  let clones=0;
+  root.traverse(mesh=>{
+    const material=mesh.material;
+    if(!mesh.isMesh || mesh.isSkinnedMesh || !mesh.layers.isEnabled(0) ||
+       !material.isMeshStandardMaterial || material.transparent || !material.name.startsWith('B01.'))return;
+    const {tangent,color}=mesh.geometry.attributes;
+    const layout=(mesh.isInstancedMesh?1:0) | (tangent && (material.normalMap||material.anisotropy>0)?2:0) |
+      (material.vertexColors && color?.itemSize===4?4:0);
+    let variants=families.get(material);
+    if(!variants){
+      variants=new Map([[layout,material]]);
+      families.set(material,variants);
+    }
+    if(!variants.has(layout)){
+      const copy=material.clone();
+      copy.onBeforeCompile=material.onBeforeCompile;
+      copy.customProgramCacheKey=material.customProgramCacheKey;
+      variants.set(layout,copy);
+      clones++;
+    }
+    mesh.material=variants.get(layout);
+  });
+  return clones;
+}
+
 export function prepareGl(world, stats) {
+  if(world.profile.stablePrograms)stats.layoutVariants=splitLayouts(world.model);
   const tint = new Vector3(1, 1, 1);
   const { windows = [], meshes = 0 } = world.openings ?? {};
   const lamps = world.front109 ? nightLamps : streetLamps;
-  const light = localLight(lamps.length);
+  const light = localLight(lamps.length) + (world.skyField ? fieldGLSL : '');
   const power = { value: 0 };
   let uniforms;
   if (world.openings) {
@@ -83,6 +116,7 @@ export function prepareGl(world, stats) {
     image.minFilter = image.magFilter = LinearFilter;
     image.needsUpdate = true;
     uniforms = {
+      ...(world.skyField && { b01SkyField: { value: world.skyField } }),
       b01Power: power,
       b01Lamps: { value: new Float32Array(lamps.flat()) },
       b01Windows: { value: image },

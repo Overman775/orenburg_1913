@@ -29,7 +29,8 @@ export function blockShadowFit(sun, limits, moving = false) {
 
 export function blockShadowResolution(maxTextureSize, tier, moving) {
   // Stable across sun angles; Three allocates the target on its first use.
-  const maxWidth = tier === 'high' ? (moving ? 8192 : 12288)
+  const maxWidth = tier === 'minimal' ? (moving ? 1536 : 2560)
+    : tier === 'high' ? (moving ? 8192 : 12288)
     : tier === 'low' ? (moving ? 3072 : 4096) : (moving ? 6144 : 8192);
   const width = Math.min(maxTextureSize, maxWidth);
   return { width, height: Math.ceil(width * (moving ? .21875 : .3125) / 128) * 128 };

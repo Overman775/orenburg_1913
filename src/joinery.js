@@ -9,7 +9,7 @@ const round=new Set(['Post','Pitch']);
 const sizes={Lime:3.836,Buff:3.411,Ivory:2.388,Ledge:2.623};
 const edgeUnit=16;
 
-export async function loadFinish(manager,half=false){
+export async function loadFinish(manager,half=false,compact=false,ktx2){
   const loader=new TextureLoader(manager);
   const relief=Promise.all(['walnut','paint','oak','lime'].map(async name=>{
     const map=await loader.loadAsync('./finish/'+name+(half?'-half':'')+'105.webp');
@@ -19,7 +19,9 @@ export async function loadFinish(manager,half=false){
     return [name,map];
   })).then(Object.fromEntries);
   const colour=Promise.all(['walnut','paint','oak','lime','sand','grey','dressed'].map(async name=>{
-    const tile=await loader.loadAsync('./finish/'+name+'104.webp');
+    const file='./compact/finish/'+name;
+    const tile=compact && ktx2 ? await ktx2.loadAsync(file+'.ktx2').catch(()=>loader.loadAsync(file+'.webp'))
+      : await loader.loadAsync(compact?file+'.webp':'./finish/'+name+'104.webp');
     tile.name='104 '+name;
     tile.colorSpace=SRGBColorSpace;
     tile.wrapS=tile.wrapT=MirroredRepeatWrapping;

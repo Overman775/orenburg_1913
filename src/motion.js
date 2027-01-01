@@ -243,7 +243,7 @@ export class MotionPlayer {
     const frame = this.motion.frameStart + seconds * this.motion.fps;
     for (const { track, node, street } of this.localBindings) {
       if (walking && street) {
-        if (street.clock.opacity > 0) street.track.applyLocal(street.clock.frame, node);
+        if (street.clock.opacity > 0 && street.actor?.sampled!==false) street.track.applyLocal(street.clock.frame, node);
       } else track.applyLocal(frame, node);
     }
     for (const { track, node, relative, world, street } of this.worldBindings) {

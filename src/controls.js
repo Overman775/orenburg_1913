@@ -2,7 +2,7 @@
 export function setupWalkMenu(el) {
   const touch=matchMedia('(pointer:coarse)');
   const menu=el['walk-menu'], hud=el['hud-switch'];
-  const actions=['sound-button','fullscreen','walk-hour','look-button',
+  const actions=['walk-hour',
     'route-button','history-button','movie-button','home-button','hud-switch','walk-button'];
   const anchors=actions.map(id=>{
     const node=el[id], anchor=document.createComment(id);
@@ -99,6 +99,8 @@ export function setupFullscreen(el,release) {
     sync();
     notice.textContent=current()?'Для выхода используйте команду браузера.':
       'Браузер не разрешил полный экран. Прогулка доступна в этом окне.';
+    // A modal and its backdrop sit above notices in the viewer.
+    (el.help.open ? el.help : root).append(notice);
     notice.hidden=false;
     clearTimeout(hide);
     hide=setTimeout(()=>{notice.hidden=true;},4500);

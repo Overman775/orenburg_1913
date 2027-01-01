@@ -28,17 +28,9 @@ export class OpticsState {
   constructor({mode='normal',strength=defaultStrength,tier='high',omit=[],inspect='' }={}){
     this.mode=mode;
     this.strength=strength;
-    this.tier=tier;
     this.inspect=inspect;
-    const allow=key=>!omit.includes(key);
-    this.full=tier!=='low';
-    this.taa=this.full&&allow('taa');
-    this.ssr=tier==='high'&&allow('ssr');
-    this.sun=this.full&&allow('rays');
-    this.bloom=this.full&&allow('bloom');
-    this.grade=allow('grade');
-    this.grain=allow('grain');
-    this.blur=this.full&&allow('blur');
+    this.omit=omit;
+    this.configure(tier);
     this.size=new Vector2();
     this.position=new Vector3();
     this.orientation=new Quaternion();
@@ -61,6 +53,19 @@ export class OpticsState {
     this.settle=0;
     this.pending='start';
     this.restart='start';
+  }
+  configure(tier){
+    this.tier=tier;
+    const allow=key=>!this.omit.includes(key);
+    this.full=tier!=='low'&&tier!=='minimal';
+    this.taa=this.full&&allow('taa');
+    this.upscale=this.taa&&allow('taau');
+    this.ssr=(tier==='high'||tier==='ultra')&&allow('ssr');
+    this.sun=this.full&&allow('rays');
+    this.bloom=this.full&&allow('bloom');
+    this.grade=allow('grade');
+    this.grain=tier!=='minimal'&&allow('grain');
+    this.blur=this.full&&allow('blur');
   }
   get active(){return this.mode==='art'&&this.strength>0;}
   get weight(){return this.active?this.strength/100:0;}
@@ -130,7 +135,7 @@ export class OpticsState {
     this.clip.multiplyMatrices(this.unshifted,camera.matrixWorldInverse);
     if(!this.age)this.prevClip.copy(this.clip);
     if(this.taa){
-      this.jitter.copy(offsets[this.age%offsets.length]).multiplyScalar(.56);
+      this.jitter.copy(offsets[this.age%offsets.length]).multiplyScalar(world.renderScale<1?1:.56);
       const p=camera.projectionMatrix.elements;
       p[8]-=2*this.jitter.x/size.x;
       p[9]-=2*this.jitter.y/size.y;

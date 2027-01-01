@@ -1,7 +1,6 @@
 /* The same controls move between the desktop toolbar and the touch menu. */
 .walk-tools {display:contents;}
 #walk-menu,.touch-label,#touch-tip,.map-label,.plan-tools {display:none;}
-.actions #fullscreen {width:40px;padding:0;}
 #intro-fullscreen {min-width:44px;padding-inline:.65em;}
 #screen-message {
   position:absolute;z-index:15;inset:auto 50% 20% auto;transform:translateX(50%);
@@ -9,9 +8,7 @@
   padding:.8em 1em;font:1rem/1.35 var(--display);border:1px solid var(--brass);
   background:var(--enamel);color:var(--paper);box-shadow:var(--edging);border-radius:5px;
 }
-@media (max-width:480px) and (pointer:fine) {
-  .actions #fullscreen {width:34px;}
-}
+
 
 @media (pointer:coarse) {
   :root {
@@ -53,8 +50,8 @@
     width:48px;height:48px;padding:0;border:0;border-radius:50%;touch-action:manipulation;
   }
   #help-button .icon {width:25px;height:25px;}
-  .viewer.reading .walk-tools,.viewer:has(#large-plan[open],.drawer:not([hidden]),#look-panel:not([hidden]),#hour-panel:not([hidden])) .walk-tools,
-  .viewer.reading #touch-walk,.viewer:has(#large-plan[open],.drawer:not([hidden]),#look-panel:not([hidden]),#hour-panel:not([hidden])) #touch-walk {
+  .viewer.reading .walk-tools,.viewer:has(#large-plan[open],.drawer:not([hidden]),#hour-panel:not([hidden])) .walk-tools,
+  .viewer.reading #touch-walk,.viewer:has(#large-plan[open],.drawer:not([hidden]),#hour-panel:not([hidden])) #touch-walk {
     visibility:hidden;
   }
   #walk-bar {bottom:var(--bottom);}
@@ -105,9 +102,9 @@
   }
   .plan-tools button {min-height:44px;gap:.4rem;padding:0 .63rem;font:1rem/1 var(--display);}
   .plan-tools .icon {color:var(--paper);}
-  #large-plan #plan-close,.drawer .close-drawer,#look-panel .close-drawer {width:44px;min-height:44px;flex:none;}
+  #large-plan #plan-close,.drawer .close-drawer {width:44px;min-height:44px;flex:none;}
   #plan-key button,#plan-clear {min-height:44px;}
-  .viewer[data-mode=walk] :is(.drawer,#look-panel),#place-card,.viewer.film-reading #place-card {
+  .viewer[data-mode=walk] .drawer,#place-card,.viewer.film-reading #place-card {
     top:var(--top);right:var(--right);bottom:auto;width:min(24rem,var(--space));max-height:var(--room);
     overscroll-behavior:contain;
   }
@@ -130,28 +127,20 @@
   #walk-menu #hud-switch span {display:inline;}
   #walk-menu #walk-button {color:var(--ink);}
   #walk-menu #walk-button[data-free=true] {display:none;}
-  .drawer .touch-hint {font:1rem/1.33 var(--display);color:var(--muted);text-wrap:pretty;}
-  #walk-options {gap:.4rem;padding-top:.42rem;}
-  #walk-options label,.graphics-row :is(select,button),#performance-switch,.drawer .stops button {min-height:44px;}
-  #walk-options input[type=checkbox] {width:21px;height:21px;}
-  #sound-level {height:36px;}
-  #sound-note {margin:0;}
+  .drawer .stops button {min-height:44px;}
   #walk-menu #walk-hour .hour-caret {display:block;width:12px;height:8px;transform:rotate(90deg);margin-left:auto;}
   .viewer[data-mode=walk] #hour-panel {
     top:var(--top);right:var(--right);left:auto!important;bottom:auto!important;width:min(344px,var(--space));
   }
   .viewer[data-mode=walk] #hour-panel::after {display:none;}
   #performance-panel {top:var(--top);left:var(--left);width:min(17rem,48vw);pointer-events:none;}
-  .viewer:has(.drawer:not([hidden]),#look-panel:not([hidden]),#hour-panel:not([hidden])) #performance-panel {display:none;}
+  .viewer:has(.drawer:not([hidden]),#hour-panel:not([hidden])) #performance-panel {display:none;}
   .film-actions {top:var(--top);left:var(--left);}
-  .film-ui #film-look {top:var(--top);right:var(--right);}
+  .film-ui #film-settings {top:var(--top);right:var(--right);}
   #cinema .transport {left:var(--left);right:var(--right);bottom:var(--bottom);}
   #cinema .transport button:not(.primary),#cinema .transport #take-over {min-height:44px;}
   #guide-card,#guide-way {margin-bottom:var(--safe-b);}
-  .viewer[data-mode=film] #look-panel {
-    right:var(--right);top:calc(var(--top) + 52px);max-height:calc(var(--room) - 52px);
-    width:min(23rem,var(--space));
-  }
+
 }
 @media (pointer:coarse) and (orientation:portrait) {
   /* Keep the caption on the safe bottom edge even when playback controls reappear. */
@@ -183,7 +172,7 @@
   #plan-title {font-size:1.36rem;}
   #walk-stick {bottom:calc(var(--bottom) + clamp(8px,5vh,36px));}
   #touch-tip {max-width:calc(var(--space) - 2 * var(--stick) - 82px);font-size:.91rem;}
-  #cinema .film-ui #film-look {left:var(--left);top:calc(var(--top) + 54px);right:auto;}
+  #cinema .film-ui #film-settings {left:var(--left);top:calc(var(--top) + 54px);right:auto;}
   #guide-card {right:var(--right);max-height:calc(var(--room) - var(--rail));}
   #guide-way {top:var(--top);right:var(--right);}
 }

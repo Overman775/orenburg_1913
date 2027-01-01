@@ -1,4 +1,5 @@
-import { MathUtils, MeshDepthMaterial } from 'three';
+import { MathUtils, MeshDepthMaterial, Vector3 } from 'three';
+import { advanceActivity, attend, bindActivities, needsPose } from './actor-activity.js';
 import { createPedestrianLoops } from './pedestrian-loops.js';
 import { sampleRide, streetPeriod } from './ride.js';
 import { processionClocks } from './procession.js';
@@ -120,7 +121,8 @@ function gesture(actor, seconds, camera, actors) {
     }
   }
   // Retargeted takes already include nods, direct eye contact and reading.
-  const amount = actor.clock.glance ?? 1;
+  const amount = actor.activity.hasTag('free') ? actor.clock.glance ?? 1 : 0;
+  attend(actor);
   const amplitude = (special ? .007 : .016) * amount;
   const head = bones.head;
   if (head) {
@@ -170,7 +172,7 @@ export function createStreetLife(world, ride) {
     if (!actor) continue;
     const walk = actor.clock === horse ? tracks.get(trackKey(track)) : track;
     if (!walk) throw new Error('Нет дорожки для ' + trackKey(track));
-    binding.street = {track:walk, clock:actor.clock};
+    binding.street = {track:walk, clock:actor.clock, actor};
     if (track.local) {
       actor.bones[track.node] = node;
       if (track.node.startsWith('look.')) actor.eyes.push(node);
@@ -182,6 +184,9 @@ export function createStreetLife(world, ride) {
   if (entries) for (const actor of actors.values()) actor.clock.continuous = actor.clock!==horse;
   installCoverage(world.skinnedMeshes, world.geometryLod?.shadowMeshes, actors, world.renderer?.isWebGPURenderer);
   const all = Array.from(actors.values());
+  bindActivities(actors,entries,horse);
+  const lastEye=new Vector3();
+  let previous=null;
   const people = all.filter(a => a.clock !== horse);
   if (all.some(actor => !actor.meshes.length)) throw new Error('Не удалось связать модели с маршрутами');
   return {
@@ -207,10 +212,23 @@ export function createStreetLife(world, ride) {
           for (const mesh of actor.meshes) mesh.visible = visible;
         }
       }
+      const continuous=walking && this.active && world.poseLod && previous!==null &&
+        seconds>previous && seconds-previous<.14 && lastEye.distanceToSquared(camera.position)<2.25;
+      const projection=.86*world.canvas.height*(world.renderScale??1)/Math.tan(camera.getEffectiveFOV()*Math.PI/360);
+      let teamDue=false;
+      for(const actor of all){
+        const changed=advanceActivity(actor,walking);
+        actor.sampled=needsPose(actor,seconds,projection,camera.position,continuous,changed);
+        if(actor.rider && actor.sampled)teamDue=true;
+      }
+      // The reins, coach and both riders share one evaluation instant.
+      if(teamDue)for(const actor of all)if(actor.rider)actor.sampled=true;
       this.active = walking;
+      previous=seconds;
+      lastEye.copy(camera.position);
       motion.setTime(seconds, walking);
       if (walking) {
-        for (const actor of people) if (actor.visible) gesture(actor, seconds, camera, actors);
+        for (const actor of people) if (actor.visible && actor.sampled) gesture(actor, seconds, camera, actors);
       }
     },
   };

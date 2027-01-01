@@ -136,9 +136,9 @@ export function installNarrator({el,bus,decode,duck,announce}){
   });
   return {
     prefer(audible){choice=audible;},
-    enter(audible){
+    enter(audible,defer=false){
       enabled=choice??audible;
-      if(enabled)bus(true);
+      if(enabled&&!defer)bus(true);
       updateToggle();
     },
     frame(shot,at,running){

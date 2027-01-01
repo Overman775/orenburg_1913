@@ -1,6 +1,7 @@
 import { encounterSound, wheelLoopEnd } from './encounters.js';
 import { citySound111 } from './city111.js';
 import lengths from './guide-times105.json' with {type:'json'};
+import { bindMixer } from './sound-mixer.js';
 import { installNarrator } from './narration.js';
 import { MathUtils, Vector3 } from 'three';
 import { localCoordinates } from './coordinates.js';
@@ -80,29 +81,32 @@ export async function prepareSounds(buffers, city, report) {
 
 export function installSound({ el, walker, metadata, world, announce, buffers }) {
   const button = el['sound-button'];
-  const volume = el['sound-level'];
+  const audible = el['street-enabled'];
   const underfoot = walkingSurfaces(world.walkBounds??metadata.bounds,world.ground?.plan.beds);
   const horse = world.motion?.worldBindings.find(b => b.track.node === 'Cast_Equipage.Path')?.node;
   const position = new Vector3(), previous = new Vector3(), direction = new Vector3(), right = new Vector3();
   const emitted = { stone:0, wood:0, earth:0 };
   const lastSlot = { stone:-1, wood:-1, earth:-1 };
-  let context, master, steps, street, passing, people, city, encounters, loading;
+  let context, environment, steps, street, passing, people, city, encounters, loading;
   let enabled = false, active = !document.hidden, moving = false, paused = false;
   let lastTime = null, separation = null, level = 0, nextUpdate = 0, failure = false;
   let stopTimer, mix, voice, speaking=false;
   const supported = Boolean(window.AudioContext);
   if (!supported) { el['volume-control'].hidden = true; return; }
   button.hidden = false;
+  const mixer=bindMixer(el);
+  let channels;
 
   function bus(gesture=false){
     if(!context){
       context = new AudioContext({latencyHint:'interactive'});
       mix=context.createGain();mix.connect(context.destination);
-      master=context.createGain();master.gain.value=0;master.connect(mix);
+      environment=context.createGain();environment.gain.value=0;environment.connect(mix);
       voice=context.createGain();voice.gain.value=0;voice.connect(mix);
+      channels=mixer.connect(context,mix,environment,voice);
     }
     if(gesture&&context.state!=='running')context.resume().catch(failed);
-    return {context,output:voice};
+    return {context,output:channels.guide};
   }
   const guide=installNarrator({el,bus,decode,announce,duck(on){speaking=on;fade();}});
   function label() {
@@ -112,8 +116,10 @@ export function installSound({ el, walker, metadata, world, announce, buffers })
       trigger.title = trigger.ariaLabel + (matchMedia('(pointer:coarse)').matches ? '' : ' (M)');
     }
     button.querySelector('span').textContent = enabled ? 'Звук вкл.' : 'Звук выкл.';
-    el['sound-note'].textContent = failure ? 'Звук недоступен. Нажмите на динамик, чтобы повторить.' :
-      enabled ? (street ? 'Звуки улицы включены' : 'Подготовка звука…') : 'Нажмите на динамик, чтобы включить звуки улицы.';
+    audible.checked=enabled;
+    el['sound-note'].textContent = failure ? 'Звук недоступен. Попробуйте ещё раз.' :
+      enabled && !street ? 'Подготовка звука…' :
+      'Голос экскурсовода можно слушать и с выключенными звуками улицы.';
   }
   function fade() {
     if (!context) return;
@@ -129,9 +135,8 @@ export function installSound({ el, walker, metadata, world, announce, buffers })
         if ((!active || ((!enabled || paused) && !speaking)) && context.state === 'running') context.suspend().catch(()=>{});
       }, 150);
     }
-    const amount=Number(volume.value)/100;
-    master.gain.setTargetAtTime(listening ? amount*(speaking ? .40 : 1) : 0, context.currentTime, speaking ? .065 : .16);
-    voice.gain.setTargetAtTime(speaking&&active ? amount : 0, context.currentTime, .012);
+    environment.gain.setTargetAtTime(listening ? (speaking ? .40 : 1) : 0, context.currentTime, speaking ? .065 : .16);
+    voice.gain.setTargetAtTime(speaking&&active ? 1 : 0, context.currentTime, .012);
   }
   function failed() {
     enabled = false; failure = true; speaking=false; fade(); label();
@@ -145,7 +150,7 @@ export function installSound({ el, walker, metadata, world, announce, buffers })
     buffers.set(path,buffer);
     return buffer;
   }
-  function loop(buffer, gain, pan, end=0) {
+  function loop(buffer, output, gain, pan, end=0) {
     const source = context.createBufferSource();
     const weight = context.createGain();
     const stereo = pan ? context.createStereoPanner() : null;
@@ -154,8 +159,8 @@ export function installSound({ el, walker, metadata, world, announce, buffers })
     source.loop = true;
     if(end)source.loopEnd=end;
     source.connect(weight);
-    if (stereo) weight.connect(stereo).connect(master);
-    else weight.connect(master);
+    if (stereo) weight.connect(stereo).connect(output);
+    else weight.connect(output);
     source.start();
     return { source, weight, stereo };
   }
@@ -166,17 +171,21 @@ export function installSound({ el, walker, metadata, world, announce, buffers })
       new URLSearchParams(location.search).get('city')==='0' ? null : decode('city111.mp3').catch(()=>null)]);
     if (clips.duration + .001 < 12*STEP_SECONDS) throw new Error('Incomplete steps');
     if (footwear && footwear.duration + .001 < 12*PASSER_SLOT) throw new Error('Incomplete footwear');
-    if (footwear) people=passerSound(context,master,world,footwear,clips);
+    if (footwear) people=passerSound(context,channels.steps,world,footwear,clips);
     steps = clips;
-    street = loop(air,ambience ? .19 : .55,false);
-    city = citySound111(context,master,street,ambience);
+    street = loop(air,channels.ambience,ambience ? .19 : .55,false);
+    city = citySound111(context,channels.ambience,street,ambience);
     if(!city)street.weight.gain.value=.55;
-    if (wheels) passing = loop(wheels,0,true,wheelLoopEnd);
-    if (world.streetLife) encounters=encounterSound(context,master,world,wheels,walla);
+    if (wheels) passing = loop(wheels,channels.carriages,0,true,wheelLoopEnd);
+    if (world.streetLife) encounters=encounterSound(context,channels,world,wheels,walla);
   }
   function toggle() {
     enabled = !enabled;
+    syncPlayback();
+  }
+  function syncPlayback() {
     failure = false;
+    if(!enabled && !context){label();return;}
     try {
       bus(true);
       fade();
@@ -185,6 +194,26 @@ export function installSound({ el, walker, metadata, world, announce, buffers })
         loading = load().then(label).catch(() => { loading = null; failed(); });
       }
     } catch { failed(); }
+  }
+
+  // Transient state from this tab's graphics reload. Do not create a live
+  // AudioContext on page load or change the silent entry policy for new visits.
+  function restore(streetOn, narration) {
+    enabled=Boolean(streetOn);
+    if(typeof narration==='boolean')guide.prefer(narration);
+    label();
+    if(!enabled&&!narration)return;
+    const firstGesture=new AbortController();
+    function unlock(event){
+      if(!event.isTrusted || event.repeat || event.key==='Escape') return;
+      if(event.type==='pointerup' && event.target.closest('button,input,label,select'))return;
+      firstGesture.abort();
+      if(enabled&&!loading)syncPlayback();
+      else if(el['film-narration'].getAttribute('aria-pressed')==='true')bus(true);
+    }
+    for(const type of ['click','keydown','pointerup']){
+      window.addEventListener(type,unlock,{signal:firstGesture.signal});
+    }
   }
 
   function step(feet, side, strength = 1) {
@@ -202,7 +231,7 @@ export function installSound({ el, walker, metadata, world, announce, buffers })
     source.playbackRate.value = .95 + Math.random()*.10;
     gain.gain.value = strength*((kind==='wood' ? .46 : .55) + Math.random()*.08);
     pan.pan.value = side*.115;
-    source.connect(gain).connect(pan).connect(master);
+    source.connect(gain).connect(pan).connect(channels.steps);
     source.onended = () => { source.disconnect(); gain.disconnect(); pan.disconnect(); };
     source.start(0,STEP_SECONDS*(SLOTS[kind]+choice),STEP_SECONDS);
   }
@@ -240,7 +269,7 @@ export function installSound({ el, walker, metadata, world, announce, buffers })
   window.addEventListener('focus', () => focus(true));
   window.addEventListener('pagehide', () => focus(false));
   window.addEventListener('pageshow', () => focus(true));
-  volume.addEventListener('input', fade);
+  audible.addEventListener('change',toggle);
   button.addEventListener('click',toggle);
   el['film-sound'].addEventListener('click',toggle);
   if (walker) walker.onStep = step;
@@ -257,11 +286,13 @@ export function installSound({ el, walker, metadata, world, announce, buffers })
     paused = value;
     fade();
   }
-  return { toggle, update, capture, setPaused, step, guide, get enabled(){return enabled;}, stats: () => ({
+  return { toggle, restore, update, capture, setPaused, step, guide, get enabled(){return enabled;}, stats: () => ({
     enabled, active, paused, guide:guide.stats(), ready:Boolean(street), state:context?.state ?? 'off', emitted:{...emitted},
     horse:Boolean(horse), separation, level, moving, pan:passing?.stereo.pan.value ?? null,
     people:people?.stats() ?? null, city:city?.stats() ?? null, encounters:encounters?.stats() ?? null,
-    environmentGain:master?.gain.value??0,guideGain:voice?.gain.value??0,
+    channels:mixer.stats(),
+    environmentGain:mix ? environment.gain.value*mix.gain.value : 0,
+    guideGain:mix ? voice.gain.value*channels.guide.gain.value*mix.gain.value : 0,
     clips:street ? [steps.duration,street.source.buffer.duration,passing?.source.buffer.duration ?? null] : [],
   }) };
 }

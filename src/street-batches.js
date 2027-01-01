@@ -46,13 +46,21 @@ function collects(node) {
     && node.material.onBeforeCompile === MeshStandardMaterial.prototype.onBeforeCompile;
 }
 
-function bucketAttributes(entries, layout) {
+// WebGL2 can fetch directions in [-1,1] directly as normalized shorts.
+// Preserve float positions to avoid quantizing roofs, seams and depth ties.
+function storage(name,source,compact){
+  if(!isSpatial(name))return source.array.constructor;
+  return compact && name!=='position' ? Int16Array:Float32Array;
+}
+
+function bucketAttributes(entries, layout,compact) {
   const vertexCount = entries.reduce((sum, entry) => sum + entry.geometry.attributes.position.count, 0);
   const attributes = {};
   for (const [name, source] of Object.entries(layout)) {
     const spatial = isSpatial(name);
-    const ArrayType = spatial ? Float32Array : source.array.constructor;
-    const attribute = new BufferAttribute(new ArrayType(vertexCount * source.itemSize), source.itemSize, !spatial && source.normalized);
+    const ArrayType = storage(name,source,compact);
+    const normalized=spatial ? ArrayType===Int16Array : source.normalized;
+    const attribute = new BufferAttribute(new ArrayType(vertexCount * source.itemSize), source.itemSize, normalized);
     if (!spatial) attribute.gpuType = source.gpuType;
     attributes[name] = attribute;
   }
@@ -228,7 +236,7 @@ function centerOfBucket(entries, rootInverse) {
 
 function createStreams(group, entries, triangles, origin, { root, rootInverse, settings, stats }, overlayMaterial = null) {
   const [{ node: first, scope, layer, geometry: layout }] = entries;
-  const attributes = bucketAttributes(entries, layout.attributes);
+  const attributes = bucketAttributes(entries, layout.attributes, settings.packedDirections);
   writeAttributes(entries, attributes, rootInverse, origin);
   const { streams, index } = packIndices(entries, attributes, triangles, root.matrixWorld, origin, settings);
   for (const stream of streams) {
@@ -377,6 +385,7 @@ export async function buildStreetBatches(root, byNode = {}, {
   exclude = new Set(), cellLength = 4, stripEdge = 5, stripEdges = [-stripEdge, stripEdge], splitTriangles = 48000, minMeshes = 3,
   maxAttributeBytes = Infinity, batchShadows = false, localOrigin = false, originSpan = 0, depthTieBreak = false,
   preserveLayers = [], preserveMaterials = [], preserveAssemblyMaterials = [], yieldWork = null,
+  packedDirections = false,
 } = {}) {
   if (!Number.isFinite(cellLength) || cellLength <= 0 || !Number.isSafeInteger(minMeshes) || minMeshes < 2
     || !Number.isSafeInteger(splitTriangles) || splitTriangles < 1 || !(maxAttributeBytes >= 0)
@@ -443,9 +452,9 @@ export async function buildStreetBatches(root, byNode = {}, {
     .filter((entries) => entries.length >= minMeshes)
     .map((entries) => ({ entries, triangles: entries.reduce((total, entry) => total + entry.count / 3, 0),
       bytes: entries.reduce((total, entry) => total + Object.entries(entry.geometry.attributes).reduce((size, [name, attribute]) =>
-        size + (isSpatial(name) ? attribute.count * attribute.itemSize * 4 : attribute.array.byteLength), 0), 0) }));
+        size + attribute.count*attribute.itemSize*storage(name,attribute,packedDirections).BYTES_PER_ELEMENT,0),0) }));
   if (Number.isFinite(maxAttributeBytes)) work.sort((a, b) => b.entries.length / b.bytes - a.entries.length / a.bytes);
-  const settings = { cellLength, stripEdges, splitTriangles, batchShadows, localOrigin: localOrigin || originSpan > 0 };
+  const settings = { cellLength, stripEdges, splitTriangles, batchShadows, packedDirections, localOrigin: localOrigin || originSpan > 0 };
   const packing = { root, rootInverse, settings, stats };
   try {
     for (const { entries, triangles, bytes } of work) {
@@ -506,7 +515,7 @@ export async function buildStreetBatches(root, byNode = {}, {
   const scopeVisibility = new Map(streams.map(({ scope }) => [scope, null]));
   let visibilityDirty = true;
   return {
-    group, originals, stats,
+    group, originals, stats, streams,
     frozenDrawList() { return frozenDrawList(root, originals, stats); },
     setLayerVisible(layer, visible) {
       if (visible) hiddenLayers.delete(layer);
@@ -514,8 +523,14 @@ export async function buildStreetBatches(root, byNode = {}, {
       for (const node of originalsByLayer.get(layer) ?? []) node.visible = visible;
       visibilityDirty = true;
     },
-    update(camera) {
+    update(camera,height=1080,tier='high') {
       if (!streams.length) return stats;
+      const detail=this.detail;
+      if(detail && (this.height!==height || this.tier!==tier)){
+        this.height=height;
+        this.tier=tier;
+        visibilityDirty=true;
+      }
       matrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
       clipMatrix.multiplyMatrices(matrix, root.matrixWorld);
       for (const [scope, previous] of scopeVisibility) {
@@ -528,12 +543,14 @@ export async function buildStreetBatches(root, byNode = {}, {
       previousClipMatrix.copy(clipMatrix);
       visibilityDirty = false;
       frustum.setFromProjectionMatrix(clipMatrix, camera.coordinateSystem, camera.reversedDepth);
+      detail?.update(camera,height,tier);
       stats.activeCalls = stats.activeTriangles = 0;
       for (const stream of streams) {
         const { mesh, scope, shadow } = stream;
         const allowed = scopeVisibility.get(scope) && !hiddenLayers.has(mesh.userData.layer);
         if (shadow) shadow.visible = allowed;
-        const count = allowed ? setColorRange(stream, frustum) : 0;
+        const count = !allowed ? 0 : detail && stream.range ?
+          stream.range(frustum,detail.eye,detail.threshold) : setColorRange(stream,frustum);
         mesh.visible = count > 0;
         if (!count) continue;
         stats.activeCalls++;

@@ -26,6 +26,8 @@ export async function createGl(canvas, report) {
 
   return {
     id: 'webgl2', maxAnisotropy: renderer.capabilities.getMaxAnisotropy(),
+    compressedTiles: ['WEBGL_compressed_texture_astc','WEBGL_compressed_texture_etc',
+      'EXT_texture_compression_bptc','WEBGL_compressed_texture_s3tc'].some(ext=>renderer.extensions.has(ext)),
     renderer, maximumTexture, stats, name: 'WebGL 2', report, sky: glSky,
     prepare(world) {
       // Three's environment prefilter renders into a half-float target.

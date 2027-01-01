@@ -5,6 +5,7 @@
       "title": "Николаевская улица",
       "area": "Оренбург 1913 · B01",
       "grounds": "./ground/summer104.bin",
+      "bakedSky": true,
       "castMeshopt": true,
       "compactCast": true,
       "glassWear": 1,
@@ -76,16 +77,31 @@
         },
         "./scene/people/": {
           "span": 1310720,
-          "size": 27889360,
-          "sha256": "722b7f26d044900295cbd9f1b95672b9ce6a83f71b8d441a5f54b3caeafdac53"
+          "size": 28719516,
+          "sha256": "4177b417c6069badda8c2b2c91fbb1609e239c09473716499b5516e49a6e04b4"
         },
         "./life/walk105/": {
           "span": 2097152,
-          "size": 8598692,
-          "sha256": "761869d2ce203e39dc88a434623604b5fbc8512e3eb98493e39d06f7b7d1d08a"
+          "size": 9121617,
+          "sha256": "a8ef13906a2cbafd1f0b2ed3968944c096de0e40d9f120ab00ae4fe3d1bba4ea"
+        },
+        "./compact/street/": {
+          "span": 4194304,
+          "size": 58792028,
+          "sha256": "0612a6738fc8fe31f4bd97b45dcfb85931281335c340c053a6095f8a6eab2bd5"
+        },
+        "./compact/people/": {
+          "span": 1310720,
+          "size": 13599096,
+          "sha256": "7a4f57bc4ed9c8ca4d23cf27621d0927985e04b63215865b15a41fee56d6efce"
         }
       },
-      "walk": "./life/walk105/"
+      "walk": "./life/walk105/",
+      "compact": {
+        "model": "./compact/street/",
+        "cast": "./compact/people/",
+        "streetDetail": "./compact/sections.bin?rev=12ae83debf490d6c"
+      }
     }
   }
 }

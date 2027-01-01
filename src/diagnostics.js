@@ -76,6 +76,27 @@ export function installDiagnostics({
   let reviewPlayer;
   const reviewSteps=[];
   window.b01 = {
+    drawBudget() {
+      const frustum=new Frustum().setFromProjectionMatrix(new Matrix4().multiplyMatrices(
+        camera.projectionMatrix,camera.matrixWorldInverse),camera.coordinateSystem,camera.reversedDepth);
+      const result=[];
+      const sphere=new Sphere();
+      world.scene.traverseVisible(mesh=>{
+        if(!mesh.isMesh || !camera.layers.test(mesh.layers) || !mesh.material.visible)return;
+        if(mesh.frustumCulled && !frustum.intersectsObject(mesh))return;
+        const geo=mesh.geometry;
+        if(!geo.boundingSphere)geo.computeBoundingSphere();
+        sphere.copy(mesh.boundingSphere??geo.boundingSphere).applyMatrix4(mesh.matrixWorld);
+        const count=Math.min(geo.drawRange.count,geo.index?.count??geo.attributes.position.count);
+          result.push({name:mesh.name,material:mesh.material.name,source:mesh.userData.layer,
+            geometry:geo.id,materialId:mesh.material.id,vertices:geo.attributes.position.count,
+            variant:[!!mesh.isInstancedMesh,!!geo.attributes.tangent,geo.attributes.color?.itemSize??0],
+          type:mesh.isSkinnedMesh?'actor':mesh.isInstancedMesh?'instances':'mesh',
+          distance:Math.round(camera.position.distanceTo(sphere.center)-sphere.radius),
+          radius:Math.round(10*sphere.radius)/10,triangles:count*(mesh.count??1)/3});
+      });
+      return result;
+    },
     ...(castLight ? { castLight(mode) {
       const corrections = castLight(mode);
       world.render(0, false);
@@ -109,7 +130,9 @@ export function installDiagnostics({
           meterUv: calibration && calibration.base.clone().applyMatrix4(shadow.matrix).toArray(),
         },
         buffer: { width: canvas.width, height: canvas.height, dpr },
-        graphics: { mode:graphics.mode, tier:graphics.tier, scale:automatic?.scale ?? 1 },
+        graphics: {mode:graphics.mode,tier:graphics.tier,initial:graphics.initial,limitedBy:graphics.ceiling,
+          target:graphics.target,battery:graphics.battery,compact:!!world.profile.lightAssets,calibration:graphics.calibration,
+          scale:automatic?.scale??1,changes:automatic?.changes??0,shadowTier:world.blockShadowTier},
         device, render: { ...render }, memory: { ...memory },
         rendererBackend: world.driver.id,
         [world.driver.id]: world.driver.stats,
@@ -208,6 +231,7 @@ export function installDiagnostics({
         actors:Object.fromEntries(Array.from(life.actors, ([id,a]) => [id,{
           position:toBlender(new Vector3().setFromMatrixPosition(a.path.matrixWorld)),
           seconds:a.clock.seconds, opacity:a.clock.opacity, moving:a.clock.moving,
+          activity:a.activity.value, poseHz:a.poseHz, sampled:a.sampled,
           meshes:a.meshes.filter(mesh => mesh.visible).length,
           shadows:a.meshes.filter(mesh => mesh.visible && (world.geometryLod?.shadowMeshes.get(mesh) ?? mesh).castShadow).length,
           head:a.bones.head?.quaternion.toArray(), hem:a.hems[0]?.node.position.toArray(),

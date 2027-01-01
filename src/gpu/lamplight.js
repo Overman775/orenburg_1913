@@ -17,6 +17,20 @@ const doors=entryLamps.map(([s,t,h,p],i)=>{
   const point=fromLocal(s,t,h).toArray().map(f).join(',');
   return 'let l'+i+'=vec3f('+point+'); lamp=select(lamp,vec4f(l'+i+','+f(p)+'),dot(l'+i+'-pt,l'+i+'-pt)<dot(lamp.xyz-pt,lamp.xyz-pt));';
 }).join('\n');
+// Same projected irradiance bands as WebGL. Modulate diffuse sky only.
+const skyVisibility=wgslFn(`
+fn skyVisibility(pt:vec3f,atlas:texture_2d<f32>,tap:sampler)->vec3f {
+  let s=dot(pt.xz,vec2f(-.345388,-.938460));
+  let t=dot(pt.xz,vec2f(.938460,-.345388));
+  let side=abs(t);
+  let ground=1.-smoothstep(.25,1.35,pt.y);
+  let row=mix(select(68.,48.,t<0.)+clamp(pt.y-.19,.28,19.72),clamp(t+24.,.28,47.72),ground);
+  let fit=smoothstep(-24.,-18.,s)*(1.-smoothstep(271.,280.,s))*(1.-smoothstep(18.,23.,side))*(1.-smoothstep(15.,20.,pt.y));
+  let amount=mix(.46*smoothstep(8.,11.,side),.57,ground);
+  let value=textureSampleLevel(atlas,tap,vec2f((s+24.)/304.,row/88.),0.).rgb;
+  return mix(vec3f(1.),value,fit*amount);
+}`);
+
 const nearest=wgslFn(`
 fn closestLantern(pt:vec3f)->vec4f{
   let s=dot(pt.xz,vec2f(-.345388,-.938460));
@@ -67,7 +81,8 @@ class StreetLight extends Light {
 class StreetLightNode extends AnalyticLightNode {
   static get type(){return 'StreetLightNode'}
   setup(builder){
-    const {lantern,shop,level}=this.light.nodes;
+    const {lantern,shop,level,sky}=this.light.nodes;
+    if(sky)builder.context.irradiance.mulAssign(sky);
     const source=(v,color,power)=>{
       const direction=cameraViewMatrix.mul(vec4(v.xyz,0)).xyz;
       const lightDirection=direction.div(direction.dot(direction).max(.0001).sqrt());
@@ -98,7 +113,9 @@ export function setStreetLights(world){
   const level=uniform(0),hour=uniform(new Vector4(1,1,1,0));
   const lantern=nearest(positionWorld);
   const shop=room(positionWorld,atlas,sampler(atlas));
-  if(world.openings)world.scene.add(new StreetLight({lantern,shop,level}));
+  const field=world.skyField && texture(world.skyField);
+  const sky=field && skyVisibility(positionWorld,field,sampler(field));
+  if(world.openings)world.scene.add(new StreetLight({lantern,shop,level,sky}));
   const stats={fixtures:streetLamps.length+(world.front109?entryLamps.length:0),glass:meshes,
     lower:windows.filter(f=>!f.level).length,upper:windows.filter(f=>f.level).length,bytes:map.data.length};
   return {stats,hour,lantern,shop,

@@ -4,9 +4,9 @@ import {createHash} from 'node:crypto';
 import {gunzipSync} from 'node:zlib';
 import project from '../public/project.json' with {type:'json'};
 
-export function readStream(key) {
+export function readStream(key, compact=false) {
   const profile = project.profiles[project.defaultProfile];
-  const path = profile[key];
+  const path = compact ? profile.compact[key] : profile[key];
   const {span, size, sha256} = profile.streams[path];
   const blocks = [];
   for (let offset = 0; offset < size; offset += span) {
@@ -20,8 +20,8 @@ export function readStream(key) {
   return bytes;
 }
 
-export function readScene(key) {
-  const bytes = readStream(key);
+export function readScene(key, compact=false) {
+  const bytes = readStream(key,compact);
   assert.equal(bytes.toString('ascii', 0, 4), 'glTF');
   assert.equal(bytes.readUInt32LE(8), bytes.length);
   return bytes;

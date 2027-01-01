@@ -14,7 +14,7 @@ export function guideDeck(el,inspect){
     el['film-ticks'].append(tick);
   }
   const read=(photo=false)=>{
-    if(card.hidden||card.inert||!el['look-panel'].hidden||!letter)return;
+    if(card.hidden||card.inert||el.help.open||!letter)return;
     inspect(letter,photo?letter.photo:null);
   };
   el['guide-read'].addEventListener('click',()=>read());

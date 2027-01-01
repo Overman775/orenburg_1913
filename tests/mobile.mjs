@@ -112,12 +112,30 @@ export async function checkMobile(browser,url,observeAudio) {
   await tap('place-close');
   // The very first tap after a fast pan must activate the control.
   await swipe(340,459,-171,0);
-  await tap('help-button');
-  await inside('help');
-  assert.equal(await page.locator('.keys').isVisible(),false);
-  assert.equal(await id('walk-stick').isVisible(),false);
+  await inside('sound-button');
   await tap('sound-button');
   await page.waitForFunction(()=>window.audioCheck.starts>0);
+  await tap('help-button');
+  await inside('help');
+  await inside('settings-walk');
+  assert.equal(await id('walk-stick').isVisible(),false);
+  await tap('tab-controls');
+  assert.equal(await page.locator('#settings-controls .keys:visible').count(),0);
+  assert.ok(await page.locator('#settings-controls .walk-keys.gestures').isVisible());
+  await tap('tab-audio');
+  assert.ok(await id('street-enabled').isChecked());
+  await tap('street-enabled');
+  assert.equal(await id('sound-button').getAttribute('aria-pressed'),'false');
+  await tap('street-enabled');
+  for(const [width,height] of [[320,568],[360,640],[390,844]]) {
+    await page.setViewportSize({width,height});
+    for(const name of ['graphics','view','audio','controls','walk']) {
+      await tap('tab-'+name);
+      await inside('help');
+      await inside('tab-controls');
+      assert.ok(await id('settings-body').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+    }
+  }
   await tap('fullscreen');
   await page.waitForFunction(()=>document.fullscreenElement?.id==='viewer');
   await tap('fullscreen');
@@ -163,15 +181,23 @@ export async function checkMobile(browser,url,observeAudio) {
   await tap('help-button');
   await inside('help');
   // A tap during inertial scrolling stops the scroll instead of opening the tour.
-  await id('help').evaluate(menu=>{
+  await tap('tab-audio');
+  await id('settings-body').evaluate(menu=>{
     menu.addEventListener('scrollend',()=>{ window.menuSettled = true; },{once:true});
   });
   await swipe(626,280,0,-165);
-  await page.waitForFunction(()=>window.menuSettled && document.getElementById('help').scrollTop>0);
+  await page.waitForFunction(()=>window.menuSettled && document.getElementById('settings-body').scrollTop>0);
+  await tap('tab-walk');
+  assert.equal(await id('settings-body').evaluate(menu=>menu.scrollTop),0);
   assert.equal((await id('movie-button').innerText()).trim(),'Экскурсия');
   assert.equal(await id('movie-button').getAttribute('aria-label'),'Экскурсия');
   await tap('movie-button');
-  await inside('film-fullscreen');
+  await inside('film-settings');
+  await tap('film-settings');
+  await inside('fullscreen');
+  await tap('tab-view');
+  assert.ok(await id('walk-options').isHidden());
+  await page.locator('[data-close=help]').tap();
   if(await id('film-narration').getAttribute('aria-pressed')!=='true')await tap('film-narration');
   await tap('film-next');
   await page.setViewportSize({width:390,height:844});

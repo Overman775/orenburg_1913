@@ -38,7 +38,7 @@ export function worldOptions(key, profile, options, liveProfile) {
     reuseSkinBounds: flag('reuseBounds', Boolean(profile.reuseSkinBounds)),
     rawCastSheen: qa && options.get('castSheen') === 'raw', exposureEV,
     castOptics: qa ? options.get('actorOptics') : liveProfile ? 'fresnel' : null,
-    distanceDetail: qa && options.get('distanceDetail') === '1',
+    distanceDetail: flag('distanceDetail',profile.useDistanceDetail === true && skinCulling),
     geometryLod: flag('geometryLod', profile.useGeometryLod && skinCulling),
     flatGroups: qa && options.get('flatGroups') === '1',
     farSections,

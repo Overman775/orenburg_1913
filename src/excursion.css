@@ -72,7 +72,7 @@
   max-height:min(58rem,calc(100dvh - 2 * var(--inset)));width:min(33.5rem,calc(100vw - 2 * var(--inset)));
 }
 .viewer.film-reading #cinema {background:#100b053b;cursor:default;}
-.viewer.film-reading #cinema>*,.viewer:has(#look-panel:not([hidden])) :is(#guide-card,#guide-way) {visibility:hidden;}
+.viewer.film-reading #cinema>*,.viewer:has(#help[open]) :is(#guide-card,#guide-way) {visibility:hidden;}
 @media (max-width:1050px) {
   #film-section {font-size:.985rem;}
   #guide-card {width:clamp(310px,33vw,354px);}
@@ -141,7 +141,7 @@
   #cinema .transport {bottom:8px;padding-top:19px;}
   #guide-card {width:min(49vw,425px);right:var(--inset);transform:none;
     max-height:calc(100dvh - var(--inset) - var(--rail));bottom:var(--rail);}
-  #film-look {left:calc(152px + var(--inset));right:auto;}
+  #film-settings {left:calc(152px + var(--inset));right:auto;}
   #guide-way {top:var(--inset);}
   #guide-copy {font-size:.95rem;line-height:1.17;margin-bottom:11px;}
   .guide-paper {padding:9px 12px 0;}
@@ -209,25 +209,11 @@
   .place-head:has(#story-audio:not([hidden])) {padding-inline:8px;}
 }
 @media(max-height:560px) and (min-aspect-ratio:11/10){
-  #cinema .film-ui #film-look {top:calc(55px + var(--inset));left:var(--inset);right:auto;}
+  #cinema .film-ui #film-settings {top:calc(55px + var(--inset));left:var(--inset);right:auto;}
 }
 @media(max-width:363px) {
   .film-actions #film-home {padding-inline:.46rem;}
   .film-actions #film-home .icon {display:none;}
   .place-head:has(#story-audio:not([hidden])) {padding-inline:6px;gap:4px;}
   #story-speak .icon {display:none;}
-}
-
-@media(max-height:620px) and (min-width:440px) {
-  #look-panel {padding-block:.5rem;}
-  .look-value {margin-top:.53rem;}
-  .look-title {margin-block:.24rem;}
-}
-@media(max-height:345px) {
-  #look-panel .look-title {margin-block:0;}
-  #look-panel .look-value {margin-top:.24rem;}
-}
-@media(max-width:355px){
-  #look-panel {padding-inline:.83rem;}
-  #look-close {margin-right:0;}
 }

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { selectQuality, AdaptiveScale, displayScale, summarizeFrames } from '../src/quality.js';
+import { selectQuality, AdaptiveScale, displayScale, rasterPlan, summarizeFrames } from '../src/quality.js';
 
 test('Облегчение отрисовки не меняет модель, роли и доступ к профилю полной улицы', () => {
   const original = Object.freeze({streetBatches:true, cast:'c',model:'s',geometryLod:{},skinBounds:'b',
@@ -48,4 +48,29 @@ test('Панель считает FPS по времени и p95 по кадра
   assert.deepEqual(summarizeFrames([10,30]),{fps:50,p95:30});
   assert.equal(summarizeFrames(Array(19).fill(10).concat(100)).p95,10);
   assert.equal(summarizeFrames([]),null);
+});
+test('Восстановление деталей отделяет разрешение улицы от экрана в заданном бюджете',()=>{
+  assert.deepEqual(rasterPlan('high',1600,900,1,.75,true),{dpr:1,renderScale:.75});
+  assert.deepEqual(rasterPlan('high',1600,900,1,.75,false),{dpr:.75,renderScale:1});
+  for(const scale of [1,.875,.75,.625])for(const mode of ['balanced','high','ultra']){
+    for(const [width,height] of [[1600,900],[2560,1440],[3840,2160],[1180,820]]){
+      const plan=rasterPlan(mode,width,height,1.5,scale,true);
+      assert.ok(plan.renderScale>=2/3-1e-7 && plan.renderScale<=1);
+      assert.ok(Math.abs(plan.dpr*plan.renderScale-displayScale(mode,width,height,1.5,scale))<1e-6);
+      if(plan.renderScale<1)assert.ok(width*height*plan.dpr**2<=2560*1440+1);
+    }
+  }
+});
+test('После неудачной попытки поднять качество автомат увеличивает интервал до следующей',()=>{
+  const auto=new AdaptiveScale(60,'balanced','high');
+  let now=0;
+  const run=(ms,n)=>{for(let f=0;f<n;f++)auto.observe(now+=ms,ms);};
+  run(16.67,1600);
+  assert.equal(auto.tier,'high');
+  run(38,207);
+  assert.equal(auto.tier,'balanced');
+  run(16.67,2100);
+  assert.equal(auto.tier,'balanced');
+  run(16.67,1800);
+  assert.equal(auto.tier,'high');
 });

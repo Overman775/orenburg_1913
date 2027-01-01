@@ -29,7 +29,7 @@ export class GPUOptics {
       this.mask=new RenderTarget(1,1,{type:HalfFloatType,depthBuffer:true});
       this.reflect=screenPass(device,'B01 · reflections',reflections(samples));
     }
-    this.glow=screenPass(device,'B01 · sun volume',glow(samples,state.tier==='high'?24:12,state.sun));
+    this.glow=screenPass(device,'B01 · sun volume',glow(samples,state.tier==='ultra'?32:state.tier==='high'?24:12,state.sun));
     this.far=screenPass(device,'B01 · wide glow',spreadLight);
     this.compare=device.createSampler({compare:'greater-equal',minFilter:'linear',magFilter:'linear'});
     this.ready=Promise.all([this.lighting.ready,this.aa?.ready,this.glow.ready,this.far.ready,this.reflect?.ready]);
@@ -39,19 +39,21 @@ export class GPUOptics {
     this.panes??=new ReflectionPanes(world.model,glassMaterial());
     this.panes.render(renderer,camera,this.mask,size);
   }
-  bind(world,resources,size){
+  bind(world,resources,size,display){
     const texture=tex=>world.renderer.backend.get(tex).texture;
     const mask=this.mask?texture(this.mask.texture):null;
     const shadow=this.state.sun?texture(world.sun.shadow.map.depthTexture):null;
-    if(this.resources===resources&&this.maskTexture===mask&&this.shadow===shadow)return;
+    if(this.resources===resources&&this.maskTexture===mask&&this.shadow===shadow&&
+       this.width===display.x&&this.height===display.y)return;
+    this.width=display.x;this.height=display.y;
     this.resources=resources;
     this.maskTexture=mask;
     this.shadow=shadow;
     this.next=0;
     for(const item of this.allocations)item.dispose();
     this.allocations.length=0;
-    const make=(label,scale)=>{
-      const rt=target(this.device,label,size.x/scale,size.y/scale);
+    const make=(label,scale,extent=size)=>{
+      const rt=target(this.device,label,extent.x/scale,extent.y/scale);
       this.allocations.push(rt);
       return rt.view;
     };
@@ -64,7 +66,7 @@ export class GPUOptics {
     this.wide=make('Veil',16);
     this.hits=panes?make('Vitrines',2):null;
     this.far.bind(this.light,sampler);
-    const pair=this.aa?[make('History A',1),make('History B',1)]:[hdr];
+    const pair=this.aa?[make('History A',1,display),make('History B',1,display)]:[hdr];
     this.groups=pair.map((plate,index)=>({
       plate,
       aa:this.aa?.bindings(params,depth,hdr,sampler,pair[1-index]),
@@ -72,6 +74,14 @@ export class GPUOptics {
       hits:this.reflect?.bindings(params,depth,plate,sampler,panes),
       output:this.output.bindings(plate,...resources.slice(1,5),this.light,this.wide,...(panes?[panes,this.hits]:[])),
     }));
+  }
+  dispose(){
+    for(const texture of this.allocations)texture.dispose();
+    this.allocations.length=0;
+    this.mask?.dispose();
+    this.panes?.scene.traverse(mesh=>{
+      if(mesh.isMesh){mesh.geometry.dispose();mesh.material.dispose();}
+    });
   }
   render(encoder,view){
     this.lighting.draw(encoder,this.lit);

@@ -15,7 +15,8 @@ export async function createGpu(canvas,report) {
   const maximumTexture=adapter.limits.maxTextureDimension2D;
   const device=await adapter.requestDevice({
     requiredLimits:{maxTextureDimension2D:maximumTexture},
-    requiredFeatures:['float32-filterable','rg11b10ufloat-renderable','shader-f16','timestamp-query']
+    requiredFeatures:['float32-filterable','rg11b10ufloat-renderable','shader-f16','timestamp-query',
+      'texture-compression-bc','texture-compression-etc2','texture-compression-astc']
       .filter(name=>adapter.features.has(name)),
   });
   const stats={vendor:hardware.vendor,architecture:hardware.architecture,maximumTexture,
@@ -78,6 +79,7 @@ export async function createGpu(canvas,report) {
   }
   return {
     id: 'webgpu', renderer, maximumTexture, stats, name, prepare, warm, report,
+    compressedTiles: [...device.features].some(name=>name.startsWith('texture-compression-')),
     Display: GPUDisplay, sky: gpuSky, maxAnisotropy: renderer.getMaxAnisotropy(),
     waitForFrame: () => device.queue.onSubmittedWorkDone(),
   };

@@ -16,7 +16,10 @@ import { setupFullscreen, setupScreenWakeLock, setupWalkMenu } from './controls.
 import { readJSON } from './transfer.js';
 import { fillCameraMenu } from './viewpoints.js';
 import { loadScene } from './scene-loader.js';
-import { AdaptiveScale, displayScale, performancePanel, selectQuality } from './quality.js';
+import { AdaptiveScale, displayScale, performancePanel, rasterPlan } from './quality.js';
+import { calibrate, devicePlan, forgetCalibration, frameGate, rememberGraphics, storeCalibration } from './calibration.js';
+import { bindQuality } from './quality-controls.js';
+import { installSettings } from './settings.js';
 import { installImageControls } from './image-controls.js';
 import { startRenderer } from './renderer-start.js';
 import { gpuNotice } from './renderer-policy.js';
@@ -44,7 +47,7 @@ let startingEpisode = false;
 let currentRoute;
 let dirty = true;
 let navigating = false;
-let graphics, automatic, panel;
+let graphics, automatic, panel, graphicsStorage, refreshQuality;
 let sound, resetTouch;
 let presentation, imageControls;
 let failed=false;
@@ -52,15 +55,22 @@ let hudHidden=false;
 let marks;
 const placeHud=setupWalkMenu(el);
 const fullscreen=setupFullscreen(el,()=>resetTouch?.());
+const setSettingsOpen=installSettings(el,closeDrawer);
 
 el.viewer.classList.toggle('clean', clean);
 el.retry.addEventListener('click', () => location.reload());
 
 function drawer(name = null) {
   if(name)resetTouch?.();
+  if(name==='help'){
+    walker?.keys.clear();
+    imageControls?.close();
+    refreshQuality?.();
+  }
   if(name||marks?.reading)marks?.reset();
   for (const id of drawers) {
     const open = id === name && el[id].hidden;
+    if(id==='help'){ setSettingsOpen(open); continue; }
     el[id].hidden = !open;
     el[`${id}-button`].setAttribute('aria-expanded', String(open));
   }
@@ -97,10 +107,14 @@ for (const name of drawers) el[`${name}-button`].addEventListener('click', () =>
   drawer(name);
   if (el[name].hidden) el.scene.focus({preventScroll:true});
 });
-for (const close of document.querySelectorAll('[data-close]')) close.addEventListener('click', () => {
+el['film-settings'].addEventListener('click',()=>drawer('help'));
+function closeDrawer(){
   drawer();
-  el.scene.focus({preventScroll:true});
-});
+  // Make the map and its keyboard shortcut available before the next frame.
+  if(el.viewer.dataset.mode==='walk')marks?.update();
+  (el.viewer.dataset.mode==='film' ? el.cinema : el.scene).focus({preventScroll:true});
+}
+for (const close of document.querySelectorAll('[data-close]')) close.addEventListener('click',closeDrawer);
 
 let sceneProgress=0, audioProgress=0, audioDetail='';
 function progress(amount, detail) {
@@ -177,8 +191,13 @@ function syncWalkUI() {
 function resize() {
   if (world) {
     if (graphics?.enabled && !(requestedDpr > 0)) {
-      const mode = graphics.mode === 'auto' && graphics.tier !== 'high' ? graphics.tier : graphics.mode;
-      dpr = displayScale(mode,el.stage.clientWidth,el.stage.clientHeight,window.devicePixelRatio,automatic?.scale);
+      const mode = graphics.mode==='auto' && graphics.tier==='high' ? 'auto' : graphics.tier;
+      const forced=qa?Number(options.get('scaleTest')):0;
+      const scale=forced>=.625&&forced<=1?forced:automatic?.scale;
+      const plan=rasterPlan(mode,el.stage.clientWidth,el.stage.clientHeight,window.devicePixelRatio,scale,
+        world.optics?.active && world.optics?.upscale && !world.profile.lightAssets);
+      dpr=plan.dpr;
+      world.renderScale=plan.renderScale;
     }
     if (navigating) world.camera.fov = walkFov(el.stage.clientWidth/Math.max(1,el.stage.clientHeight));
     world.resize(el.stage, currentCamera?.aspect,dpr);
@@ -280,6 +299,14 @@ function reset() {
 
 function handleKeyboard(event, pressed) {
   if(failed)return;
+  if(el.help.open){
+    if(pressed && !event.repeat && !event.altKey && !event.ctrlKey && !event.metaKey &&
+      !(event.target instanceof HTMLSelectElement)){
+      if(event.code==='KeyM')sound?.toggle();
+      if(event.code==='KeyF')fullscreen();
+    }
+    return; // Native Escape, tabs, sliders and selects own their keyboard input.
+  }
   if(pressed && el.viewer.dataset.mode==='walk' && !clean && event.code==='KeyH'
     && !event.repeat && !event.altKey && !event.metaKey && !event.ctrlKey) {
     event.preventDefault();
@@ -309,7 +336,7 @@ function handleKeyboard(event, pressed) {
   if (!navigating || !walker || (pressed && event.repeat)) return;
   if (pressed && (event.target instanceof HTMLInputElement || event.target instanceof HTMLSelectElement ||
       event.altKey || event.metaKey || event.ctrlKey)) return;
-  if (pressed && (document.activeElement === document.body || document.activeElement === el['sound-button'] || document.activeElement === el.fullscreen) && drawers.every(name => el[name].hidden)
+  if (pressed && (document.activeElement === document.body || document.activeElement === el['sound-button']) && drawers.every(name => el[name].hidden)
     && /^(Key[WASD]|Arrow(Up|Down|Left|Right)|Shift(Left|Right))$/.test(event.code)) {
     el.scene.focus({preventScroll:true});
   }
@@ -534,30 +561,27 @@ function registerInput() {
 function setupGraphics() {
   panel = performancePanel(el,world,options.get('perf') === '1');
   if (!graphics.enabled) return;
-  const apply = el['apply-quality'];
-  el.graphics.hidden = false;
-  el.quality.value = graphics.mode;
-  const text = {
-    auto:'Разрешение подстраивается под нагрузку. Цель — 60 кадров/с.',
-    high:'Полная геометрия и тени высокого разрешения.',
-    balanced:'До 1920 × 1080, меньше памяти для теней и геометрии.',
-    low:'До 1440 × 810, облегчённые тени и упрощение дальних объектов там, где оно доступно.',
-  };
-  function explain() {
-    const requested = el.quality.value;
-    apply.disabled = requested === graphics.mode;
-    el['quality-info'].textContent = text[requested] + (apply.disabled ? '' : ' Сцена откроется заново, прогулка остановится.');
-  }
-  el.quality.addEventListener('change',explain);
-  explain();
   const slot = 'b01:restore-graphics';
-  apply.addEventListener('click',() => {
+  refreshQuality=bindQuality(el,graphics,world.driver.id==='webgpu',(mode,fps,battery,retest)=>{
+    rememberGraphics(graphicsStorage,mode,fps,battery);
     const url = new URL(location.href);
-    url.searchParams.set('quality',el.quality.value);
+    url.searchParams.set('quality',mode);
+    url.searchParams.set('fps',fps);
+    url.searchParams.set('battery',battery?'1':'0');
     url.searchParams.delete('dpr');
+    url.searchParams.delete('benchmark');
+    if(retest){
+      forgetCalibration(graphics,graphicsStorage);
+      url.searchParams.set('benchmark','1');
+    }
     if (currentCamera) url.searchParams.set('camera',currentCamera.id);
     else url.searchParams.delete('camera');
     const state = { url:url.href, time:playback?.time, created:Date.now() };
+    state.streetSound=sound?.enabled;
+    if(presentation?.isFilm()){
+      state.filmTime=presentation.elapsed;
+      state.narration=el['film-narration'].getAttribute('aria-pressed')==='true';
+    }
     if (navigating) {
       state.feet = toBlender(walker.feet());
       // Preserve the unshaken direction instead of baking a partial footfall into the next view.
@@ -578,7 +602,7 @@ function setupGraphics() {
   if (Number.isFinite(state.time) && playback) {
     playback.seek(Math.min(playback.continuous ? Infinity : playback.duration, Math.max(0,state.time)));
   }
-  return true;
+  return state;
 }
 
 function setupViews(key, {metadata, cameras, requestedCamera}) {
@@ -614,7 +638,7 @@ function setupViews(key, {metadata, cameras, requestedCamera}) {
 
 function setupWalkControls(key, metadata, buffers) {
   const canInteract = () => navigating && !startingEpisode && !failed && el.viewer.dataset.mode === 'walk'
-    && el['look-panel'].hidden && el['hour-panel'].hidden && drawers.every(id => el[id].hidden);
+    && el['hour-panel'].hidden && drawers.every(id => el[id].hidden);
   resetTouch = bindWalkOptions(el, walker, syncWalkUI, repaint, () =>
     canInteract() && !document.pointerLockElement && !marks?.reading && !el['large-plan'].open);
   if (graphics.enabled) {
@@ -702,7 +726,11 @@ function openPresentation(key, skipIntro) {
         return goTo(place,.9);
       },
     });
-    if (skipIntro || (qa && options.get('intro') !== '1') || options.get('mode') === 'walk') presentation.skip();
+    if (skipIntro?.streetSound || typeof skipIntro?.narration==='boolean') {
+      sound?.restore(skipIntro.streetSound,skipIntro.narration);
+    }
+    if (Number.isFinite(skipIntro?.filmTime)) presentation.beginFilm(skipIntro.filmTime);
+    else if (skipIntro || (qa && options.get('intro') !== '1') || options.get('mode') === 'walk') presentation.skip();
     else if (options.get('mode') === 'film') presentation.beginFilm();
     else presentation.home();
   } else {
@@ -712,19 +740,35 @@ function openPresentation(key, skipIntro) {
   }
 }
 
+function setTier(tier){
+  if(graphics.tier!==tier){
+    world.applyTier(tier);
+    graphics.tier=tier;
+    refreshQuality?.();
+  }
+  resize();
+}
+
 function startFrameLoop(diagnostics) {
   const {profile} = graphics;
   const {optics} = world;
   let last = null;
   let lastMotion = 0;
+  const gate=frameGate(graphics.target);
   automatic?.reset(performance.now());
-  document.addEventListener('visibilitychange', () => { last = null; automatic?.reset(performance.now()); optics?.reset('visibility'); });
+  document.addEventListener('visibilitychange', () => { last = null; gate.reset(); automatic?.reset(performance.now()); optics?.reset('visibility'); });
   function frame(now) {
     if(failed)return;
+    if(document.hidden || !gate.accept(now)){
+      requestAnimationFrame(frame);
+      return;
+    }
     let drawn = false;
     const milliseconds = last === null ? 0 : Math.max(0, now - last);
     last = now;
     if (!el.welcome.hidden) {
+      last=null;
+      automatic?.reset(now);
       requestAnimationFrame(frame);
       return;
     }
@@ -765,7 +809,11 @@ function startFrameLoop(diagnostics) {
     if(!document.hidden)marks?.update();
     sound?.update(now);
     panel.sample(now,drawn);
-    if (drawn && automatic?.observe(now,milliseconds)) resize();
+    if (drawn && automatic?.observe(now,milliseconds)) {
+      const changed=graphics.tier!==automatic.tier;
+      setTier(automatic.tier);
+      if(changed)storeCalibration(graphics,graphicsStorage);
+    }
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
@@ -801,9 +849,18 @@ async function boot() {
   const key = requestedProfile === 'b01-compact' && config.profiles.b01?.compactCast ? 'b01' : requestedProfile;
   const sourceProfile = Object.hasOwn(config.profiles, key) ? config.profiles[key] : null;
   if (!sourceProfile) throw new Error(`Профиль «${key}» отсутствует`);
-  const smallDevice=navigator.deviceMemory<=4||(navigator.hardwareConcurrency??8)<=4;
-  graphics = selectQuality(sourceProfile,options.get('quality'),{smallDevice,gl});
+  if(!qa && !clean)try{graphicsStorage=localStorage;}catch{/* optional */}
+  const mobile=matchMedia('(pointer: coarse)').matches && Math.min(innerWidth,innerHeight)<1000;
+  graphics=devicePlan(sourceProfile,options,driver,{
+    memory:navigator.deviceMemory, cores:navigator.hardwareConcurrency, mobile,
+    width:innerWidth,height:innerHeight,dpr:window.devicePixelRatio,
+    saveData:navigator.connection?.saveData,
+  },graphicsStorage);
   const profile = graphics.profile;
+  if(graphics.enabled && !(requestedDpr>0)){
+    dpr=displayScale(graphics.mode==='auto'&&graphics.tier==='high'?'auto':graphics.tier,
+      innerWidth,innerHeight,window.devicePixelRatio);
+  }
   const buffers=new Map();
   const soundReady=graphics.enabled && !clean && window.AudioContext
     ? prepareSounds(buffers, options.get('city')!=='0', (done,total)=>{
@@ -813,7 +870,6 @@ async function boot() {
     })
     : null;
   if(!soundReady)audioProgress=1;
-  if (graphics.enabled && graphics.mode === 'auto' && !(requestedDpr>0)) automatic = new AdaptiveScale();
   if (key !== 'b01') el.subtitle.textContent = profile.title;
   progress(.04, 'Загружаем улицу');
   let savedLook;
@@ -846,7 +902,10 @@ async function boot() {
       initialHour:world.period,setHour(name){
         if(!changeLight(world,name))return;
         try{hourStorage?.setItem('b01:hour',name);}catch{/* session storage may be disabled */}
-      },repaint});
+      },repaint:()=>{
+        if(world.renderScale<1 || (automatic?.scale<1&&optics?.active))resize();
+        else repaint();
+      }});
   }
   registerInput();
   progress(.95, 'Готовим первый кадр');
@@ -856,6 +915,29 @@ async function boot() {
   const prepareEntry = precompile && !clean && key === 'b01' && walker && playback && world.streetLife;
   if (prepareEntry) warmFilmFrame(world);
   world.render(0, navigating, playback?.time);
+  if(graphics.canTest && !failed){
+    const result=await calibrate(world,scene.cameras,graphics,text=>progress(.97,text));
+    if(result){
+      graphics.calibration=result;
+      setTier(result.tier);
+      await world.tonePass?.ready;
+      storeCalibration(graphics,graphicsStorage);
+      refreshQuality?.();
+    }
+    if(!qa && !clean && options.has('benchmark')){
+      const url=new URL(location.href);
+      url.searchParams.delete('benchmark');
+      window.history.replaceState(window.history.state,'',url.href);
+    }
+    mark('calibrated');
+    world.render(0,navigating,playback?.time);
+  }
+  if (graphics.enabled && graphics.mode==='auto' && !(requestedDpr>0)){
+    // Recovery may return to the measured quality. A capped 30 or 60 FPS
+    // alone cannot prove that a still heavier preset has enough headroom.
+    const limit=graphics.calibration?.tested??graphics.tier;
+    automatic=new AdaptiveScale(graphics.target,graphics.tier,limit);
+  }
   if (prepareEntry && !failed) await waitForEntry(driver);
   if (failed) return;
   if(audioProgress<1)progress(.99,audioDetail);

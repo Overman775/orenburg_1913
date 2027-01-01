@@ -5,6 +5,7 @@ import {readFileSync} from 'node:fs';
 import {chromium} from 'playwright';
 import {preview} from 'vite';
 import {checkWebGL} from './webgl.mjs';
+import {checkSettings} from './settings.mjs';
 import {checkMobile} from './mobile.mjs';
 import lengths from '../src/guide-times105.json' with {type:'json'};
 
@@ -29,8 +30,14 @@ async function observeAudio(page){
       if(clip.duration>0)stats.decoded++;
       return clip;
     };
+    window.liveGains=[];
     window.AudioContext=class extends AudioContext{
       constructor(...args){super(...args);stats.live++;}
+      createGain(){
+        const gain=super.createGain();
+        window.liveGains.push(gain);
+        return gain;
+      }
     };
     const start=AudioBufferSourceNode.prototype.start;
     AudioBufferSourceNode.prototype.start=function(...args){
@@ -121,6 +128,15 @@ try {
   }
   assert.ok([...paths].some(p=>p.startsWith('sounds/guide/')), 'No guide audio loaded');
   await el('place-close').click();
+  await el('film-settings').click();
+  await el('tab-controls').click();
+  assert.ok(await page.locator('#settings-controls .film-keys.keys').isVisible());
+  assert.ok(await page.locator('#settings-controls .walk-keys.keys').isHidden());
+  await el('tab-view').click();
+  assert.ok(await el('camera-bob').isHidden());
+  await page.keyboard.press('Escape');
+  assert.equal(await el('viewer').getAttribute('data-mode'),'film');
+  assert.ok(await el('help').isHidden());
   await el('film-home').click();
   await el('choose-walk').click();
   await el('street-map').waitFor();
@@ -133,8 +149,10 @@ try {
   await page.keyboard.up('w');
   await page.keyboard.press('f');
   await page.waitForFunction(()=>document.fullscreenElement?.id==='viewer');
+  await el('help-button').click();
   await el('fullscreen').click();
   await page.waitForFunction(()=>!document.fullscreenElement);
+  await checkSettings(page);
   await page.keyboard.press('n');
   await el('large-plan').waitFor();
   assert.equal(await page.locator('#large-plan [data-waypoint]').count(),11);

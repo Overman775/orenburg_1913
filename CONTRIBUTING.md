@@ -21,6 +21,8 @@ Keep all runtime paths relative to the document. Check changes with `npm run che
 ## Where to make changes
 
 - `src/main.js` connects the controls, navigation, presentation and frame loop. The renderer must be selected before input handlers attach to the canvas.
+- `src/settings.js` and `src/settings.css` manage the walk and tour dialog. The touch shortcuts move between the toolbar and this dialog in `src/controls.js`.
+- `src/sound-mixer.js` sets the output levels. `src/street-sound.js` routes sources, activates audio on demand and lowers street sounds during narration.
 - `src/renderer-start.js` chooses a driver. The adapters in `src/gpu/renderer.js` and `src/gl/renderer.js` own device-specific operations. A failed WebGPU context needs a fresh canvas for WebGL 2. A late device response must never interrupt an active walk.
 - `src/scene-options.js` resolves settings from the selected profile and URL. `src/scene-loader.js` combines the metadata, motion, camera presets and display effects. `src/viewpoints.js` defines the camera labels and menu.
 - Add parallel asset requests by name in `src/world-assets.js`. Keep matching GLB paths and results in the same order. `src/world.js` assembles the scene and updates it for each frame.

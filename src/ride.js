@@ -91,7 +91,7 @@ export function unpackRide(buffer, pedestrians = false) {
 }
 
 export async function loadRide() {
-  const res = await fetch('./life/ride099.bin?v=115');
+  const res = await fetch('./life/ride099.bin?v=116');
   if (!res.ok) throw new Error('Не удалось загрузить проезд экипажа');
   const stream = res.body.pipeThrough(new DecompressionStream('gzip'));
   return unpackRide(await new Response(stream).arrayBuffer());

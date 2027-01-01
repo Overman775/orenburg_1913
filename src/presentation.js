@@ -110,7 +110,7 @@ export function installPresentation({el, camera, playback, sound, introSound, ma
     cinema.classList.remove('idle');
     clearTimeout(hideTimer);
     if (playing) hideTimer = setTimeout(() => {
-      if (!dragging && el['look-panel']?.hidden!==false && el['hour-panel']?.hidden!==false
+      if (!dragging && !el.help.open && el['hour-panel']?.hidden!==false
           && !cinema.querySelector('button:focus-visible,input:focus-visible')) {
         cinema.classList.add('idle');
       }
@@ -135,16 +135,18 @@ export function installPresentation({el, camera, playback, sound, introSound, ma
     reveal();
     repaint();
   }
-  function film() {
+  function film(resumeAt) {
     if (!stopWalk()) return;
     enter('film');
-    guide?.enter(!!sound?.enabled);
     lastStep = -1;
-    elapsed = 0;
+    // A quality reload cannot resume Web Audio without a fresh gesture.
+    const restoring=Number.isFinite(resumeAt);
+    guide?.enter(!!sound?.enabled,restoring);
+    elapsed=restoring ? Math.max(0,Math.min(filmDuration,resumeAt)) : 0;
     frame(0);
     showTime();
     focus(cinema);
-    setPlaying(true);
+    setPlaying(!restoring);
   }
   function togglePlay() {
     if (elapsed >= filmDuration) jump(0);
@@ -201,9 +203,9 @@ export function installPresentation({el, camera, playback, sound, introSound, ma
   }
 
   el['choose-walk'].addEventListener('click',()=>walk(false));
-  el['choose-film'].addEventListener('click',film);
+  el['choose-film'].addEventListener('click',()=>film());
   el['home-button'].addEventListener('click',home);
-  el['movie-button'].addEventListener('click',film);
+  el['movie-button'].addEventListener('click',()=>film());
   el['film-home'].addEventListener('click',home);
   el['take-over'].addEventListener('click',()=>walk(true));
   el['film-prev'].addEventListener('click',()=>jump(deck.visit(elapsed,-1)));
@@ -232,6 +234,7 @@ export function installPresentation({el, camera, playback, sound, introSound, ma
   return {
     home, key, frame, isFilm, get running() { return playing && !dragging; },
     skip() { mode('walk'); started=true; },
-    beginFilm() { started=true; welcome.hidden=true; film(); },
+    get elapsed() { return elapsed; },
+    beginFilm(resumeAt) { started=true; welcome.hidden=true; film(resumeAt); },
   };
 }

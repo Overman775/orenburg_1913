@@ -1,9 +1,8 @@
 import {hours,sequence} from './light-periods.js';
 
-// Both modes share one clock and a separate lens panel. They live outside
-// the 3D render, so lettering remains clear at any render scale.
+// Both modes share the hour selector and inline settings.
 export function installImageControls({el, state, storage, summer, hideDrawers, repaint, initialHour='day',setHour}){
-  const panel=el['look-panel'], strength=el.strength;
+  const strength=el.strength;
   if(summer){
     el['summer-label'].hidden=false;
     el.summer.checked=summer.stats.enabled;
@@ -14,10 +13,18 @@ export function installImageControls({el, state, storage, summer, hideDrawers, r
     });
   }
   const normal=el['look-normal'], art=el['look-art'];
-  const buttons=[el['look-button'],el['film-look']];
   const mode=()=>el.viewer.dataset.mode;
   let hour=initialHour;
   const clock=el['hour-panel'],triggers=[el['walk-hour'],el['film-hour']];
+  const hourSelect=el['view-hour'];
+  for(const name of sequence){
+    const option=document.createElement('option');
+    option.value=name;
+    option.textContent=hours[name].title;
+    hourSelect.append(option);
+  }
+  hourSelect.addEventListener('change',()=>choose(hourSelect.value));
+  el['view-time'].hidden=false;
   const times=Array.from(clock.querySelectorAll('button[data-hour]'));
   const focusScene=()=>(mode()==='film'?el.cinema:el.scene).focus({preventScroll:true});
   const selected=()=>times.find(b=>b.dataset.hour===hour);
@@ -49,6 +56,7 @@ export function installImageControls({el, state, storage, summer, hideDrawers, r
     if(focus)focusScene();
   }
   function displayHour(){
+    hourSelect.value=hour;
     for(const b of times)b.setAttribute('aria-pressed',String(b.dataset.hour===hour));
     for(const button of triggers){
       button.querySelector('.hour-icon use').setAttribute('href','#i-hour-'+hour);
@@ -75,7 +83,6 @@ export function installImageControls({el, state, storage, summer, hideDrawers, r
     b.hidden=false;
     b.addEventListener('click',()=>{
       if(!clock.hidden)return closeClock(true);
-      close();
       hideDrawers();
       clock.hidden=false;
       b.setAttribute('aria-expanded','true');
@@ -94,7 +101,8 @@ export function installImageControls({el, state, storage, summer, hideDrawers, r
     strength.value=String(state.strength);
     strength.disabled=!on;
     el['look-percent'].textContent=on?state.strength+' %':'Выкл.';
-    for(const button of buttons)button.dataset.art=String(state.active);
+    strength.style.setProperty('--value',strength.value+'%');
+    strength.setAttribute('aria-valuetext',el['look-percent'].textContent);
   }
   function set(kind,amount=state.strength){
     state.set(kind,amount);
@@ -103,51 +111,29 @@ export function installImageControls({el, state, storage, summer, hideDrawers, r
     catch{ /* no storage in some local browser profiles */ }
     repaint();
   }
-  function close(focus=false){
-    closeClock(focus);
-    if(panel.hidden)return;
-    panel.hidden=true;
-    for(const b of buttons)b.setAttribute('aria-expanded','false');
-    if(focus)focusScene();
+  if(state){
+    el['image-style'].hidden=false;
+    normal.addEventListener('click',()=>set('normal'));
+    art.addEventListener('click',()=>set('art'));
+    strength.addEventListener('input',()=>set('art',strength.valueAsNumber));
+    display();
   }
-  if(state)for(const b of buttons){
-    b.hidden=false;
-    b.addEventListener('click',event=>{
-      if(!panel.hidden)return close(true);
-      closeClock();
-      hideDrawers();
-      panel.hidden=false;
-      b.setAttribute('aria-expanded','true');
-      if(!event.detail)(state.mode==='art'?art:normal).focus({preventScroll:true});
-    });
-  }
-  normal.addEventListener('click',()=>set('normal'));
-  art.addEventListener('click',()=>set('art'));
-  strength.addEventListener('input',()=>set('art',strength.valueAsNumber));
-  el['look-close'].addEventListener('click',()=>close(true));
   const dismiss=e=>{
     if(!clock.hidden&&!clock.contains(e.target)&&!triggers.some(b=>b.contains(e.target)))closeClock();
-    if(!panel.hidden&&!panel.contains(e.target)&&!buttons.some(b=>b.contains(e.target)))close();
   };
   document.addEventListener('pointerdown',dismiss,true);
   document.addEventListener('focusin',dismiss);
   function key(event){
     if(mode()!=='walk'&&mode()!=='film')return false;
-    if((!panel.hidden||!clock.hidden)&&event.code==='Escape'){
+    if(!clock.hidden&&event.code==='Escape'){
       event.preventDefault();
-      close(true);
+      closeClock(true);
       return true;
     }
     if(event.code==='KeyT'&&!event.altKey&&!event.ctrlKey&&!event.metaKey&&!event.repeat){
       event.preventDefault();
       choose(sequence[(sequence.indexOf(hour)+1)%sequence.length]);
       if(!clock.hidden)selected().focus({preventScroll:true});
-      return true;
-    }
-    if(state&&event.code==='KeyV'&&!event.altKey&&!event.ctrlKey&&!event.metaKey&&!event.repeat){
-      event.preventDefault();
-      set(state.mode==='art'?'normal':'art');
-      if(strength.disabled&&event.target===strength)normal.focus({preventScroll:true});
       return true;
     }
     if(!clock.hidden){
@@ -159,8 +145,7 @@ export function installImageControls({el, state, storage, summer, hideDrawers, r
       }
       return true;
     }
-    return panel.contains(event.target);
+    return false;
   }
-  if(state)display();
-  return {key,close,choose};
+  return {key,close:closeClock,choose};
 }

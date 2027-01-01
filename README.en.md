@@ -20,6 +20,17 @@ The walk prefers WebGPU and automatically switches to WebGL 2 with simpler shado
 
 **On a computer**, use `WASD` to walk and the mouse to look around. Hold `Shift` to run. Press `N` for the map, `E` near a gold marker to hear its story or `F` to toggle fullscreen mode.
 
+## Settings
+
+Open the gear during a walk or tour. The fullscreen button is next to the title. On touchscreens, the walk also has a quick menu for routes, history and the tour.
+
+- **Графика** controls graphics quality, frame rate and battery saver. Auto tests three views and adapts during the walk. Applying a new preset reloads the scene at the same position. Press Play to resume a tour.
+- **Вид** sets the time of day, camera bob and arrow-key walking. Artistic processing is available on WebGPU.
+- **Звук** has separate levels for master volume, narration, ambience, footsteps, conversations and carriages. The speaker button or `M` mutes street sounds independently of the guide.
+- **Управление** lists keys or gestures for the current mode.
+
+The browser remembers volume and walking preferences. Press `Esc` to close settings.
+
 ## Run locally
 
 Install Node.js 24 and open a terminal in the directory containing `package.json`.

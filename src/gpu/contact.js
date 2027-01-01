@@ -2,10 +2,7 @@ import { projection, screenPass, target } from './screen.js';
 
 // Same metre-space contact light as WebGL. Reversed depth, origin at upper
 // left. In this local space +y points down, so the cross product faces +z.
-const contact=(samples,taps)=>/* wgsl */`
-struct Params {range:vec4f,view:vec4f,air:vec4f};
-@group(0) @binding(0) var<uniform> p:Params;
-${projection(samples)}
+export const contactSpace=/* wgsl */`
 fn reconstruct(pixel:vec2i)->vec3f {
   let res=textureDimensions(depth);
   let point=clamp(pixel,vec2i(0),vec2i(res)-1);
@@ -19,6 +16,13 @@ fn slope(centre:vec3f,px:vec2i,axis:vec2i)->vec3f {
   if(dot(b,b)<1.e-14){return a;}
   return select(b,a,abs(a.z)<abs(b.z));
 }
+`;
+
+const contact=(samples,taps)=>/* wgsl */`
+struct Params {range:vec4f,view:vec4f,air:vec4f};
+@group(0) @binding(0) var<uniform> p:Params;
+${projection(samples)}
+${contactSpace}
 @fragment fn resolve(@builtin(position) frag:vec4f)->@location(0) vec2f {
   let px=min(vec2i(frag.xy*2.),vec2i(textureDimensions(depth))-1);
   let origin=reconstruct(px);
@@ -46,25 +50,28 @@ fn slope(centre:vec3f,px:vec2i,axis:vec2i)->vec3f {
   return vec2f(sum*(3.55/${taps}.)*(1.-smoothstep(42.,85.,d)),d);
 }`;
 
-const denoise=/* wgsl */`
+const denoise=colour=>{
+  const signal=colour?'rgb':'x',distance=colour?'w':'y',type=colour?'vec4f':'vec2f';
+  return /* wgsl */`
 @group(0) @binding(0) var raw:texture_2d<f32>;
-@fragment fn resolve(@builtin(position) frag:vec4f)->@location(0) vec2f {
+@fragment fn resolve(@builtin(position) frag:vec4f)->@location(0) ${type} {
   let px=vec2i(frag.xy);
-  let centre=textureLoad(raw,px,0).xy;
-  if(centre.y>85.){return centre;}
+  let centre=textureLoad(raw,px,0).${colour?'xyzw':'xy'};
+  if(centre.${distance}>85.){return centre;}
   let last=vec2i(textureDimensions(raw))-1;
-  let invRange=1./(.035+centre.y*.019);
-  var sum=0.;
+  let invRange=1./(.035+centre.${distance}*.019);
+  var sum=${colour?'vec3f(0.)':'0.'};
   var weights=0.;
   for(var y=-2;y<=2;y++){for(var x=-2;x<=2;x++){
-    let entry=textureLoad(raw,clamp(px+vec2i(x,y),vec2i(0),last),0).xy;
-    let r=(centre.y-entry.y)*invRange;
+    let entry=textureLoad(raw,clamp(px+vec2i(x,y),vec2i(0),last),0).${colour?'xyzw':'xy'};
+    let r=(centre.${distance}-entry.${distance})*invRange;
     let w=exp2(-f32(x*x+y*y)*.38-r*r*3.);
-    sum+=entry.x*w;
+    sum+=entry.${signal}*w;
     weights+=w;
   }}
-  return vec2f(sum/max(weights,1.e-6),centre.y);
+  return ${type}(sum/max(weights,1.e-6),centre.${distance});
 }`;
+};
 
 export const finishLight=/* wgsl */`
 @group(0) @binding(5) var contactTexture:texture_2d<f32>;
@@ -93,18 +100,22 @@ fn shadeContact(color:vec3f,frag:vec2f,d:f32)->vec3f{
 `;
 
 export class GPUContact {
-  constructor(device,samples,taps=20){
+  constructor(device,samples,taps=20,indirect=null){
     this.device=device;
-    this.contact=screenPass(device,'B01 · contact',contact(samples,taps),'rg16float');
-    this.denoise=screenPass(device,'B01 · bilateral',denoise,'rg16float');
+    this.indirect=indirect;
+    this.format=indirect?'rgba16float':'rg16float';
+    this.finish=indirect?.finish??finishLight;
+    const label=indirect?'B01 · horizon light':'B01 · contact';
+    this.contact=screenPass(device,label,indirect?.shader??contact(samples,taps),this.format);
+    this.denoise=screenPass(device,'B01 · bilateral',denoise(!!indirect),this.format);
     this.ready=Promise.all([this.contact.ready,this.denoise.ready]);
   }
-  bind(size,params,z){
+  bind(size,params,z,hdr){
     this.raw?.dispose();
     this.smooth?.dispose();
-    this.raw=target(this.device,'B01 contact',size.x/2,size.y/2,'rg16float');
-    this.smooth=target(this.device,'B01 filtered',size.x/2,size.y/2,'rg16float');
-    this.contact.bind(params,z);
+    this.raw=target(this.device,'B01 contact',size.x/2,size.y/2,this.format);
+    this.smooth=target(this.device,'B01 filtered',size.x/2,size.y/2,this.format);
+    this.contact.bind(params,z,...(this.indirect?.bounce?[hdr]:[]));
     this.denoise.bind(this.raw.view);
     return this.smooth.view;
   }

@@ -234,22 +234,22 @@
 }
 /* Street furniture. Fine brass rules are static CSS outside the canvas. */
 .viewer :where(button,select) {border-radius:3px;}
-.actions,.toolbar #home-button,.navigation-hint,#film-home,#film-look,#hud-switch,
-.drawer,#look-panel,#performance-panel {
+.actions,.toolbar #home-button,.navigation-hint,#film-home,#film-settings,#hud-switch,
+.drawer,#performance-panel {
   background:var(--enamel); border:1px solid #f8d792; border-radius:4px;
   box-shadow:var(--edging); color:var(--text);
 }
 .toolbar .actions {padding:6px; gap:0;}
 .toolbar .brand {padding-inline:17px 20px;font-family:var(--display);text-shadow:0 1px 1px #0008;}
 .toolbar .brand em {font-weight:600;color:#f3d395;font-size:.9em;}
-.actions button,.toolbar .brand,.close-drawer,#film-home,#film-look {
+.actions button,.toolbar .brand,.close-drawer,#film-home,#film-settings {
   font-family:var(--display); font-size:1.045rem;
 }
 .toolbar .brand {font-size:1.24rem;}
-.toolbar :is(.icon,.back),#film-home .icon,#look-panel .close-drawer,.drawer .close-drawer,#film-look .icon {color:#f6d292;}
+.toolbar :is(.icon,.back),#film-home .icon,.drawer .close-drawer,#film-settings .icon {color:#f6d292;}
 .actions button+button {border-left:1px solid #efd39140;}
 .toolbar button[aria-expanded=true],.toolbar button:not(:disabled):hover,
-.close-drawer:hover,#film-home:hover,#film-look:hover,#intro-sound:hover,#hud-switch:hover {
+.close-drawer:hover,#film-home:hover,#film-settings:hover,#intro-sound:hover,#hud-switch:hover {
   background:#31564b; color:#ffecbf; border-color:#d8b677;
 }
 .toolbar #home-button:hover {background:linear-gradient(#305849,#173c35);border-color:#ffecbd;}
@@ -263,7 +263,7 @@
 .viewer[data-locked=true] .toolbar {opacity:.94;}
 .statusbar { bottom:calc(var(--inset) + 52px); }
 .navigation-hint {padding:.83rem 1.45rem;font:1rem/1.24 var(--display);}
-.navigation-hint kbd,#hud-switch kbd,.look-tip kbd {
+.navigation-hint kbd,#hud-switch kbd {
   border:1px solid #e4c38480;color:#ffe2aa;border-radius:2px; padding:.05em .42em .12em;
   font:600 .78rem/1.24 "Segoe UI",sans-serif;
 }
@@ -274,14 +274,14 @@
 }
 #hud-switch .icon {color:var(--paper);width:18px;height:18px;}
 .viewer[data-mode=walk]:not(.clean) #hud-switch {display:inline-flex;}
-.viewer.hud-off :is(.toolbar,.drawer,.statusbar,#performance-panel,#look-panel,.crosshair) {display:none!important;}
+.viewer.hud-off :is(.toolbar,.drawer,.statusbar,#performance-panel,.crosshair) {display:none!important;}
 .viewer.hud-off #walk-stick {opacity:0;}
 .viewer.hud-off #hud-switch {opacity:.5; min-width:44px; padding:.34rem .72rem;}
 .viewer.hud-off #hud-switch:is(:hover,:focus-visible) {opacity:1;}
 .hud-off #hud-switch .icon>path {display:none;}
 .hud-off #hud-switch:not(:hover,:focus-visible) :is(span,kbd) {display:none;}
 .viewer.hud-off[data-locked=true] #hud-switch {opacity:0;pointer-events:none;}
-.drawer,#look-panel {
+.drawer {
   color-scheme:dark; background:linear-gradient(#183c35,#102d28 32%,#102d28);
   scrollbar-color:#d8b778 #112b26; scrollbar-width:thin;
 }
@@ -289,8 +289,8 @@
   background:#173a33; border-bottom:1px solid #d8b47286; color:#f7d89d;
   margin-inline:-.53rem; padding-inline:.53rem;
 }
-.drawer-title h2,.look-title h2 {color:#ffe3aa; font-weight:400;}
-.drawer-title h2::after,.look-title h2::after {
+.drawer-title h2 {color:#ffe3aa; font-weight:400;}
+.drawer-title h2::after {
   display:inline-block;content:"";width:.23em;height:.23em;background:#dfb874;
   margin:0 0 .17em .54em;transform:rotate(45deg);
 }
@@ -302,14 +302,9 @@
 .drawer .keys dt {font-size:.87rem; color:#ffdc9e;}
 .drawer .keys dd {color:#f2ead6;}
 .drawer label,.drawer .stops button {font-size:.9rem;}
-.drawer #reset,.drawer .primary,#fullscreen,#performance-switch {font-family:var(--display);font-size:1.025rem;}
+.drawer #reset,.drawer .primary {font-family:var(--display);font-size:1.025rem;}
 .drawer select option,.drawer select optgroup {background:#15352f;}
 #performance-panel {padding:1rem;}
-#look-panel {padding:1.1rem 1.25rem 1.25rem;}
-#summer-label:not([hidden]) {display:flex;align-items:center;gap:.7rem;border-top:1px solid #d8b47257;
-  margin-top:.9rem;padding-top:.83rem;font-size:.93rem;color:var(--paper);cursor:pointer;}
-#summer-label small {display:block;margin-top:.25rem;color:#d0d9cd;line-height:1.35;}
-#summer {margin:0;flex:none;width:1.05rem;height:1.05rem;accent-color:#e3bc78;cursor:pointer;}
 .transport #take-over {font-family:var(--display);font-size:1rem;}
 #walk-stick {border:1px solid #ffe2a7;background:#10312bd4; box-shadow:inset 0 0 0 4px #07312be0,inset 0 0 0 5px #c9a668;}
 #walk-stick span {background:var(--gilding);box-shadow:0 2px 7px #08150fb5;}
@@ -330,7 +325,7 @@
   .toolbar .brand {min-height:49px;}
   .toolbar .actions {padding:4px;}
   @media (pointer:coarse) {
-    .viewer:has(.drawer:not([hidden]),#look-panel:not([hidden])) #walk-bar #hud-switch { display:none; }
+    .viewer:has(.drawer:not([hidden])) #walk-bar #hud-switch { display:none; }
   }
 }
 @media(max-width:585px) {
@@ -343,7 +338,7 @@
   .transport #take-over {font-size:.85rem;}
 }
 @media(max-width:410px) {
-  .actions button:is(#look-button,#history-button,#movie-button,#sound-button,#route-button,#help-button){width:37px;}
+  .actions button:is(#history-button,#movie-button,#sound-button,#route-button,#help-button){width:37px;}
   .actions:has(#walk-button[data-free=false]:not([hidden])) button:not(#walk-button) {width:31px;}
   .toolbar:has(#walk-button[data-free=false]:not([hidden])) {gap:4px;}
   .toolbar:has(#walk-button[data-free=false]:not([hidden])) .brand {width:38px;}
@@ -354,7 +349,7 @@
   .viewer:not(.hud-off) #hud-switch::after {content:"Скрыть";}
 }
 @media(max-width:370px) {
-  .actions button:is(#look-button,#history-button,#movie-button,#sound-button,#route-button,#help-button){width:35px;}
+  .actions button:is(#history-button,#movie-button,#sound-button,#route-button,#help-button){width:35px;}
   .actions:has(#walk-button[data-free=false]:not([hidden])) #movie-button {display:none;}
   #hud-switch {padding:.5em .72em;min-width:43px;}
   #walk-stick {left:12px;}

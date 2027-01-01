@@ -88,7 +88,7 @@ export function encounterCues(life,camera,emit,clear) {
   return {reset,update};
 }
 
-export function encounterSound(context,master,world,carriage,walla) {
+export function encounterSound(context,channels,world,carriage,walla) {
   const right=new Vector3(),relative=new Vector3();
   const active=new Set();
   const counts={talk:0,hoof:0};
@@ -110,7 +110,7 @@ export function encounterSound(context,master,world,carriage,walla) {
     source.buffer=buffer;source.playbackRate.value=rate;
     gain.gain.value=weight*amount;
     stereo.pan.value=pan();
-    source.connect(gain).connect(stereo).connect(master);
+    source.connect(gain).connect(stereo).connect(kind==='talk'?channels.voices:channels.carriages);
     source.onended=()=>{
       source.disconnect();gain.disconnect();stereo.disconnect();active.delete(play);
     };

@@ -6,7 +6,7 @@ import { projection } from './screen.js';
 export const params=/* wgsl */`
 struct Params{
   range:vec4f,view:vec4f,air:vec4f,film:vec4f,effects:vec4f,solar:vec4f,frame:vec4f,
-  eye:mat4x4f,lastClip:mat4x4f,sunlight:mat4x4f,before:array<mat4x4f,${maxMovers}>,mist:vec4f,scatter:vec4f
+  eye:mat4x4f,lastClip:mat4x4f,sunlight:mat4x4f,before:array<mat4x4f,${maxMovers}>,mist:vec4f,scatter:vec4f,subpixel:vec4f
 };
 `;
 const space=/* wgsl */`
@@ -65,10 +65,16 @@ fn historyAt(uv:vec2f,res:vec2f)->vec3f{
   return max(vec3f(0.),rgb/(m.x+m.y-m.x*m.y));`}
 }
 @fragment fn resolve(@builtin(position) frag:vec4f)->@location(0) vec4f{
-  let px=vec2i(frag.xy);
+  // Reproject in output pixels. Read the jittered depth and the categorical
+  // performer ID from one raster sample. Only colour may be interpolated.
   let res=vec2f(textureDimensions(plate));
-  let uv=frag.xy/res;
-  let here=textureLoad(plate,px,0);
+  let outputSize=vec2f(textureDimensions(previous));
+  let upscale=any(outputSize!=res);
+  let uv=frag.xy/outputSize;
+  let samplePoint=uv*res+select(vec2f(0.),p.subpixel.xy,upscale);
+  let px=clamp(vec2i(samplePoint),vec2i(0),vec2i(res)-1);
+  var here=textureLoad(plate,px,0);
+  if(upscale){here=vec4f(textureSampleLevel(plate,smoothSampler,samplePoint/res,0.).rgb,here.a);}
   let z=linearDepth(textureLoad(depth,px,0));
   let actor=here.a>1.05;
   let moving=actor && p.frame.z>.5;
@@ -86,7 +92,7 @@ fn historyAt(uv:vec2f,res:vec2f)->vec3f{
   if(clip.w<=0.){return base;}
   let last=clip.xy/clip.w*vec2f(.5,-.5)+.5;
   if(any(last<vec2f(0.))||any(last>=vec2f(1.))){return base;}
-  let recorded=textureLoad(previous,vec2i(last*res),0).a;
+  let recorded=textureLoad(previous,vec2i(last*outputSize),0).a;
   if(p.frame.z>.5 && (recorded<0.)!=actor){return base;}
   let prior=abs(recorded);
   let err=abs(prior-clip.w)/(.035+.009*z);
@@ -97,15 +103,27 @@ fn historyAt(uv:vec2f,res:vec2f)->vec3f{
   var hi=vec3f(-2.);
   var sum=vec3f(0.);
   var sq=vec3f(0.);
+  var spatial=vec3f(0.);
+  var total=0.;
   for(var y=-1;y<=1;y++){for(var x=-1;x<=1;x++){
     let i=clamp(px+vec2i(x,y),vec2i(0),vec2i(res)-1);
     let q=packHdr(textureLoad(plate,i,0).rgb);
     lo=min(lo,q);hi=max(hi,q);sum+=q;sq+=q*q;
+    if(upscale){
+      // Sharper than a bilinear stretch. Reuse the colour-clipping window
+      // to reconstruct the current sample with a bounded cubic filter.
+      let dx=abs(vec2f(px+vec2i(x,y))+.5-samplePoint);
+      let f=select(.5*(1.-dx)*(2.-dx)*(2.-dx),1.+dx*dx*(1.5*dx-2.5),dx<vec2f(1.));
+      let w=f.x*f.y;
+      spatial+=q*w;
+      total+=w;
+    }
   }}
   let mean=sum/9.;
   let spread=sqrt(max(vec3f(0.),sq/9.-mean*mean))*select(1.68,1.03,moving);
-  let past=packHdr(historyAt(last,res));
-  let now=packHdr(here.rgb);
+  let past=packHdr(historyAt(last,outputSize));
+  var now=packHdr(here.rgb);
+  if(upscale){now=clamp(spatial/max(.001,total),lo,hi);}
   var bounded=clamp(past,max(lo,mean-spread),min(hi,mean+spread));
   let speed=length((last-uv)*res);
   let contrast=abs(past.x-now.x);
@@ -116,9 +134,17 @@ fn historyAt(uv:vec2f,res:vec2f)->vec3f{
     bounded=mix(bounded,past,stable*mix(.96,.21,p.frame.z));
     mixWeight=mix(mixWeight,mix(.97,.89,p.frame.z),stable)*(1.-.18*smoothstep(.04,.24,abs(bounded.x-past.x)));
   }
+  if(upscale&&!moving){
+    // A history pixel deserves more trust when this frame's jitter missed
+    // its centre. Bias toward new data on a disocclusion or a moving arm.
+    let offset=vec2f(px)+.5-samplePoint;
+    let quality=exp2(-4.4*dot(offset,offset));
+    mixWeight=mix(.962,mixWeight-.085,quality);
+  }
   mixWeight=min(mixWeight,age/(age+1.))*trust;
   var blended=mix(now,bounded,mixWeight);
   if(!moving){blended=mix(clamp(blended+.019*(blended-mean),lo,hi),blended,stable);}
+  if(upscale&&!moving){blended=clamp(blended+.07*(blended-mean),lo,hi);}
   return vec4f(unpackHdr(blended),base.a);
 }
 `;
@@ -189,7 +215,7 @@ fn bright(st:vec2f)->vec3f{
   return c*(k/(1.+l*.15));
 }
 @fragment fn resolve(@builtin(position) frag:vec4f)->@location(0) vec4f{
-  let uv=frag.xy/ceil(vec2f(textureDimensions(plate))*.25);
+  let uv=frag.xy/ceil(vec2f(textureDimensions(depth))*.25);
   let texel=1./vec2f(textureDimensions(plate));
   let rgb=.25*(bright(uv+texel)+bright(uv-texel)+bright(uv+vec2f(texel.x,-texel.y))+bright(uv+vec2f(-texel.x,texel.y)));
   return vec4f(rgb+lampAir(uv),${volume?'illuminated(sight(uv),depthAt(uv),frag.xy)':'0.'});
@@ -220,7 +246,7 @@ fn difference(point:vec3f)->f32 {
   return -point.z-depthAt(projectRay(point));
 }
 @fragment fn resolve(@builtin(position) frag:vec4f)->@location(0) vec4f {
-  let st=frag.xy/ceil(vec2f(textureDimensions(plate))*.5);
+  let st=frag.xy/ceil(vec2f(textureDimensions(depth))*.5);
   let pane=textureLoad(glass,pixelAt(st),0);
   if(pane.a<.10||pane.a>36.||depthAt(st)<pane.a-.012){return vec4f(0.);}
   let v=sight(st);

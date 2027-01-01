@@ -92,12 +92,18 @@ const tones={morning:[.88,.544,.26],day:[.82,.614,.399],evening:[.427,.242,.116]
 const {smoothstep}=MathUtils;
 const along=fromLocal(1,0,0),across=fromLocal(0,1,0);
 export function air111(world,lights){
-  const device=world.renderer.backend.device, samples=world.tonePass.settings.samples;
+  const device=world.renderer.backend.device;
   const label='111 · Road dust and lantern air';
-  const module=device.createShaderModule({label,code:shader(samples)});
   const mix={operation:'add',srcFactor:'one',dstFactor:'one-minus-src-alpha'};
-  const pipeline=device.createRenderPipeline({label,layout:'auto',vertex:{module,entryPoint:'bounds'},
-    fragment:{module,entryPoint:'scatter',targets:[{format:'rgba16float',writeMask:7,blend:{color:mix,alpha:mix}}]}});
+  const variants=new Map();
+  function getPipeline(samples){
+    if(!variants.has(samples)){
+      const module=device.createShaderModule({label,code:shader(samples)});
+      variants.set(samples,device.createRenderPipeline({label,layout:'auto',vertex:{module,entryPoint:'bounds'},
+        fragment:{module,entryPoint:'scatter',targets:[{format:'rgba16float',writeMask:7,blend:{color:mix,alpha:mix}}]}}));
+    }
+    return variants.get(samples);
+  }
   const data=new Float32Array(offset+maximum*stride);
   const buffer=device.createBuffer({label,size:data.byteLength,usage:GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST});
   const sampler=device.createSampler({addressModeU:'repeat',addressModeV:'repeat',addressModeW:'repeat',
@@ -154,6 +160,7 @@ export function air111(world,lights){
   }
   function render(encoder,color,depth,camera,size,jitter){
     if(!count)return;
+    const pipeline=getPipeline(world.tonePass.settings.samples);
     if(depth!==previous){
       group=device.createBindGroup({label,layout:pipeline.getBindGroupLayout(0),
         entries:[{buffer},depth,grain,sampler].map((resource,binding)=>({binding,resource}))});

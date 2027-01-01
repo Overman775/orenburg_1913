@@ -166,15 +166,22 @@ export class World {
     if (lodModule && (!this.profile.geometryLod || !this.useSplitShadows || !this.useSkinCulling)) {
       throw new Error('Для геометрического LOD нужны пакет индексов, раздельные тени и отсечение ригов');
     }
-    if (this.profile.ktx2) {
-      const { KTX2Loader } = await import('three/addons/loaders/KTX2Loader.js');
-      this.ktx2 = new KTX2Loader(this.manager).detectSupport(this.renderer);
-      this.loader.setKTX2Loader(this.ktx2);
+    if (this.profile.ktx2 && this.driver.compressedTiles) {
+      // Only the compact finish maps are block-compressed. All geometry
+      // remains independently decodable if WebAssembly or workers fail.
+      try{
+        const { KTX2Loader } = await import('three/addons/loaders/KTX2Loader.js');
+        this.ktx2 = new KTX2Loader(this.manager).setTranscoderPath('./basis/').setWorkerLimit(1).detectSupport(this.renderer);
+      }catch{
+        console.warn('Загрузчик KTX2 недоступен. Используем покрытия WebP.');
+      }
     }
     const {
       models, results, glassTextures, batchesModule, ground, finishTiles, planting,
-      streetMaps, linen, gear, trim, architecture, showcases, teamLevels, ride108,
-    } = await loadWorldAssets(this, metadata, motion, glass, lodModule, progress, mark);
+      streetMaps, linen, gear, trim, architecture, showcases, teamLevels, ride108, skyField, detail,
+    } = await loadWorldAssets(this, metadata, motion, glass, lodModule, progress, mark)
+      .finally(()=>this.ktx2?.dispose());
+    this.skyField = skyField;
     const streetRoot = results[models.indexOf(this.profile.model)]?.scene;
     mark('assets');
     // Keep the source identities before render batching consumes the meshes.
@@ -219,6 +226,7 @@ export class World {
         if(architecture)front=makeFront109(streetRoot,architecture,planting);
       }
       this.joinery=fitJoinery(streetRoot,finishTiles);
+      this.joinery.blockCompressed=Object.values(finishTiles).filter(t=>t.isCompressedTexture).length;
       this.joinery.relief=Object.values(finishTiles.relief).map(t=>[t.name,t.image.width,t.image.height]);
       this.masonry=fitStone(streetRoot,finishTiles);
       if(planting&&streetMaps){
@@ -296,6 +304,10 @@ export class World {
         });
       }
       if (!this.geometryLod.stats.registered) throw new Error('Индексы дальних мешей не связаны с моделью');
+      if(this.profile.combineCast && this.geometryLod.stats.peopleParts){
+        const {assembleDistantPeople}=await import('./people-distance.js');
+        this.distantPeople=assembleDistantPeople(this.geometryLod,this.skinnedMeshes);
+      }
     }
     if (this.optimize && !this.profile.probe) {
       for (const [index, result] of results.entries()) {
@@ -308,6 +320,7 @@ export class World {
           street = this.streetBatches = await buildStreetBatches(result.scene, metadata.byNode, {
             exclude: moving,
             batchShadows: this.batchShadows,
+            packedDirections:this.profile.packedDirections,
             ...this.streetOptions,
             maxAttributeBytes: this.streetBudget ? this.streetBudget * 1048576 : Infinity,
           });
@@ -338,6 +351,14 @@ export class World {
         this.farSections.push(sections);
       }
     }
+    if(this.profile.windowBatches && this.streetBatches){
+      const {batchWindowGlass}=await import('./window-batches.js');
+      this.streetBatches.stats.glass=batchWindowGlass(streetRoot);
+    }
+    if(detail && this.streetBatches){
+      this.streetBatches.detail=detail.module.installStreetDetail(this.streetBatches,streetRoot,detail.bank);
+      this.streetBatches.stats.detail=this.streetBatches.detail.stats;
+    }
     if(planting){
       this.garden107=plantGarden(planting,this.blockShadowTier==='low',this.showGroves107);
       this.model.add(this.garden107.root);
@@ -355,6 +376,11 @@ export class World {
     mark('bounds');
     this.setupLight(metadata);
     if(this.useSplitShadows)this.geometryLod?.preserveShadows();
+    if(this.profile.pavingInstances && this.geometryLod && this.streetBatches && this.useSplitShadows){
+      const {collectPaving}=await import('./paving-instances.js');
+      this.paving=collectPaving(streetRoot,this.geometryLod);
+      this.streetBatches.stats.paving=this.paving.stats;
+    }
     if (this.filterCasters && this.dynamicSun && this.skinBounds?.length) {
       this.shadowFilter = actorShadowFilter(this.skinBounds,this.geometryLod?.shadowMeshes,Math.min(-2,this.bounds.min.y));
     }
@@ -423,7 +449,7 @@ export class World {
       for (const light of [this.sun, this.dynamicSun].filter(Boolean)) {
         const moving = light === this.dynamicSun;
         const volume = blockShadowFit(this.solar.direction, this.shadowLimits, moving);
-        const size = blockShadowResolution(this.driver.maximumTexture, this.blockShadowTier, moving);
+        const size = blockShadowResolution(this.driver.maximumTexture, this.liveTier==='minimal'?'minimal':this.blockShadowTier, moving);
         configureSun(light, volume, size.width, size.height);
         const pixel = Math.max(2*volume.width / size.width, 2*volume.height / size.height);
         const depth = light.shadow.camera.far - light.shadow.camera.near;
@@ -506,7 +532,17 @@ export class World {
     if (this.streetLife) this.streetLife.sample(time, this.living);
     else this.motion?.setTime(time);
     invalidateSkinBounds(this.skinnedMeshes);
-    if (moved) this.requestDynamicShadow?.();
+    if (moved) {
+      // Refresh immediately on chapter changes, camera cuts and time seeks.
+      // On light profiles do not render the whole moving shadow map for
+      // every display refresh when the source animation runs at 24 Hz.
+      const hz=this.liveTier==='minimal'?18:this.liveTier==='low'?30:0;
+      const delta=time-this.shadowAt;
+      if(!hz || !(delta>0 && delta<1/hz-.0001)){
+        this.requestDynamicShadow?.();
+        this.shadowAt=time;
+      }
+    }
   }
 
   warmMaterials() {
@@ -542,14 +578,18 @@ export class World {
       if (this.sun.shadow.autoUpdate || this.sun.shadow.needsUpdate) this.shadowUpdates.static++;
       if (this.dynamicSun?.shadow.needsUpdate) this.shadowUpdates.dynamic++;
     }
-    this.distanceDetail?.apply(this.camera, this.canvas.height);
+    // Motion-only previews can run without a drawing surface.
+    const height=this.canvas ? Math.round(this.canvas.height*(this.renderScale??1)) : 1080;
+    this.distanceDetail?.apply(this.camera,height);
     this.garden107?.update(this.camera);
-    if(this.geometryLod?.apply(this.camera, this.canvas.height, this.lodActorBounds))this.requestDynamicShadow();
+    if(this.geometryLod?.apply(this.camera,height,this.lodActorBounds,this.liveTier))this.requestDynamicShadow();
+    if(this.distantPeople?.(height,this.camera,this.streetLife,this.liveTier))this.requestDynamicShadow();
     this.equipage108?.update(this.camera);
     for (const sections of this.farSections ?? []) sections.apply(this.camera);
     if (this.streetBatches) {
       this.camera.updateMatrixWorld();
-      this.streetBatches.update(this.camera);
+      this.streetBatches.update(this.camera,height,this.liveTier);
+      this.paving?.update(this.camera);
     }
     this.sky?.update(this.animationTime, this.solar.direction);
     this.summer?.update(this.camera,this.animationTime,this.period,this.solar.direction,this.living);

@@ -21,7 +21,12 @@ export async function checkWebGL(browser,url){
     await page.locator('#film-home').click();
     await page.locator('#choose-walk').click();
     await page.locator('#street-map').waitFor();
-    assert.ok(await page.locator('#look-button').isHidden());
+    await page.locator('#help-button').click();
+    await page.locator('#tab-view').click();
+    assert.ok(await page.locator('#image-style').isHidden());
+    assert.ok(await page.locator('#camera-bob').isVisible());
+    assert.ok(await page.locator('#view-hour').isVisible());
+    await page.keyboard.press('Escape');
     for(const period of ['day','evening','night','morning']){
       await page.waitForFunction(hour=>document.querySelector('#walk-hour').dataset.period===hour,period);
       await page.keyboard.press('t');
