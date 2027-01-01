@@ -91,9 +91,9 @@ test('Принимаем аппаратный WebGPU, в том числе с з
   assert.ok(hardwareAvailable({}));
   for(const a of [null,{isFallbackAdapter:true},{info:{isFallbackAdapter:true}},
     {info:{description:'SwiftShader'}},{info:{vendor:'Microsoft WARP'}}])assert.equal(hardwareAvailable(a),false);
-  assert.match(gpuNotice('unavailable')[0],/WebGPU/);
+  assert.match(gpuNotice('unavailable')[1],/WebGPU.*WebGL 2/);
   assert.match(gpuNotice('lost')[0],/видеокарт/);
-  assert.match(gpuNotice('insecure')[1],/HTTPS/);
+  assert.match(gpuNotice('render','webgl2')[0],/WebGL 2/);
 });
 test('Если видеодрайвер не ответил, заставка прекращает ожидание',async()=>{
   assert.equal(await startGpu(()=>Promise.resolve(17),100),17);

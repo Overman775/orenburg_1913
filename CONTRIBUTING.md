@@ -18,6 +18,14 @@ Numbers in asset names identify compatible parts of the same scene. The street, 
 
 Keep all runtime paths relative to the document. Check changes with `npm run check`. For interactive debugging, `npm run test:watch` reruns affected tests. For a full check, `npm run verify` also opens the built site under `/orenburg_1913/` using an installed WebGPU-capable Google Chrome. The browser test covers the tour and the walk on desktop and in Chromium touch emulation. It checks silent audio preparation, simultaneous movement and turning, cancellation, the map, settings and fullscreen in both orientations. It also checks WebGL 2 fallback and the retry screen when both APIs are unavailable. It saves no screenshots or video.
 
+## Where to make changes
+
+- `src/main.js` connects the controls, navigation, presentation and frame loop. The renderer must be selected before input handlers attach to the canvas.
+- `src/renderer-start.js` chooses a driver. The adapters in `src/gpu/renderer.js` and `src/gl/renderer.js` own device-specific operations. A failed WebGPU context needs a fresh canvas for WebGL 2. A late device response must never interrupt an active walk.
+- `src/scene-options.js` resolves settings from the selected profile and URL. `src/scene-loader.js` combines the metadata, motion, camera presets and display effects. `src/viewpoints.js` defines the camera labels and menu.
+- Add parallel asset requests by name in `src/world-assets.js`. Keep matching GLB paths and results in the same order. `src/world.js` assembles the scene and updates it for each frame.
+- `src/diagnostics.js` exposes `window.b01` only with `?qa=1`. To compare the same still before and after a change, use `?qa=1&clean=1&manualFrames=1&camera=Lyra&quality=balanced` at a fixed viewport. Repeat with `&renderer=webgl2`. Check `window.b01.snapshot().rendererBackend` to confirm which driver ran.
+
 ## Research photographs
 
 The public edition links to source pages. The original scans and Blender work files are outside this repository. When working with a local collection, set `ORENBURG_ALBUM` in an untracked `.env.local` to its directory. The filenames must match the IDs in [the catalogue](src/photo-index.json), for example `S0463.jpg`. Restart the dev server to use it. Only the listed images are served in development. Production builds always use source links.

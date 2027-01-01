@@ -75,6 +75,7 @@ try {
   const repo=await el('project-github').boundingBox(),foot=await page.locator('.cover-foot').boundingBox();
   assert.ok(Math.abs(repo.x+repo.width-foot.x-foot.width)<1 && Math.abs(repo.y+repo.height-foot.y-foot.height)<1,
     'GitHub should be in the bottom right corner of the cover');
+  assert.ok(![...paths].some(path=>path.includes('diagnostics-')), 'QA bundle loaded on public entry');
   const manifest=readFileSync(new URL('../public/project.json',import.meta.url));
   const project=JSON.parse(manifest);
   const rev=createHash('sha256').update(manifest).digest('hex').slice(0,16);

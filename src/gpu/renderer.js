@@ -56,7 +56,7 @@ export async function createGpu(canvas,report) {
     world.lanterns=setStreetLights(world);
     const mat=new Map();
     const street=streetMaterials(world,stats);
-    world.gpu.advance=street.advance;
+    world.driver.advance=street.advance;
     world.model.traverse(mesh=>{
       if(!mesh.isMesh)return;
       const m=mesh.material;
@@ -76,5 +76,9 @@ export async function createGpu(canvas,report) {
     // WebGPU compiles pipelines lazily against the actual MRT and sample format.
     await world.tonePass?.ready;
   }
-  return {renderer,maximumTexture,stats,name,prepare,warm,report,Display:GPUDisplay,sky:gpuSky};
+  return {
+    id: 'webgpu', renderer, maximumTexture, stats, name, prepare, warm, report,
+    Display: GPUDisplay, sky: gpuSky, maxAnisotropy: renderer.getMaxAnisotropy(),
+    waitForFrame: () => device.queue.onSubmittedWorkDone(),
+  };
 }

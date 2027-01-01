@@ -162,8 +162,12 @@ export async function checkMobile(browser,url,observeAudio) {
   assert.match(await id('plan-note').textContent(),/Сад · \d+ м/);
   await tap('help-button');
   await inside('help');
+  // A tap during inertial scrolling stops the scroll instead of opening the tour.
+  await id('help').evaluate(menu=>{
+    menu.addEventListener('scrollend',()=>{ window.menuSettled = true; },{once:true});
+  });
   await swipe(626,280,0,-165);
-  await page.waitForFunction(()=>document.getElementById('help').scrollTop>0);
+  await page.waitForFunction(()=>window.menuSettled && document.getElementById('help').scrollTop>0);
   assert.equal((await id('movie-button').innerText()).trim(),'Экскурсия');
   assert.equal(await id('movie-button').getAttribute('aria-label'),'Экскурсия');
   await tap('movie-button');

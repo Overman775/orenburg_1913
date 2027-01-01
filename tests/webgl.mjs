@@ -16,7 +16,7 @@ export async function checkWebGL(browser,url){
     await page.locator('#viewer[data-ready]').waitFor({state:'attached',timeout:120000});
     assert.equal(await viewer.getAttribute('data-ready'),'true',errors.join('\n')+await page.locator('#loading').innerText());
     assert.equal(await viewer.getAttribute('data-renderer'),'webgl2');
-    assert.ok(!requests.some(path=>path.includes('three-gpu')||path.includes('wings.bin')));
+    assert.ok(!requests.some(path=>path.includes('diagnostics-')||path.includes('three-gpu')||path.includes('wings.bin')));
     await page.locator('#choose-film').click();
     await page.locator('#film-home').click();
     await page.locator('#choose-walk').click();

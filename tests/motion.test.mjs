@@ -123,7 +123,7 @@ test('Колесо, корпус и шаг персонажа использую
   mixer.clipAction(clip).play();
   const stage = { animationTime: 0, motion: new MotionPlayer(scene, motion), mixers: [mixer],
     renderer: { updateFrame() { this.started = true; }, render() { assert.equal(this.started,true); } },
-    gpu: { advance(t) { this.seconds = t; }, report(_,error) { throw error; } }, frameShadows() {} };
+    driver: { advance(t) { this.seconds = t; }, report(_,error) { throw error; } }, frameShadows() {} };
 
   function check(t) {
     vectorNear(cart.getWorldPosition(new Vector3()), [0, 0, -distance * t]);
@@ -135,7 +135,7 @@ test('Колесо, корпус и шаг персонажа использую
   World.prototype.setAnimationTime.call(stage, 0.25);
   check(0.25);
   World.prototype.render.call(stage, 0.375, true);
-  assert.equal(stage.gpu.seconds, .625);
+  assert.equal(stage.driver.seconds, .625);
   check(0.625);
   World.prototype.setAnimationTime.call(stage, 0.25);
   check(0.25);
@@ -292,7 +292,7 @@ test('Отдельный GLB сохраняет кости, паспорта, т
     profile: { model: '/base.glb', cast: '/test.cast.glb' }, optimize: true,
     loader: { loadAsync: async (url) => models.get(url) },
     setupLight() {}, frameShadows() {}, renderer: { updateFrame() {}, render() { world.model.updateMatrixWorld(true); } },
-    gpu: { advance(t) { this.seconds = t; }, report(_,error) { throw error; } },
+    driver: { advance(t) { this.seconds = t; }, report(_,error) { throw error; } },
   });
   await world.load({ lighting: { directBaked: true } }, () => {}, motion);
   assert.equal(world.model.children.length, 2);
@@ -318,7 +318,7 @@ test('Отдельный GLB сохраняет кости, паспорта, т
   const castRay = new Raycaster(new Vector3(0.95, 1.2, 1), new Vector3(0, 0, -1));
   assert.equal(castRay.intersectObject(first)[0]?.object, first);
   world.render(2 / 24, true);
-  assert.equal(world.gpu.seconds, 4 / 24);
+  assert.equal(world.driver.seconds, 4 / 24);
   vectorNear(vertex(first), [2 + Math.SQRT1_2, 1 + Math.SQRT1_2, 0]);
   vectorNear(vertex(second), [5, 1, 0]);
   world.render(100, false);

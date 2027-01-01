@@ -1,3 +1,9 @@
+export async function readJSON(url) {
+  const response = await fetch(url, { credentials: 'same-origin' });
+  if (!response.ok) throw new Error(`${url} — HTTP ${response.status}`);
+  return response.json();
+}
+
 // Models and pedestrian tracks travel in independent gzip blocks. URLs include a revision
 // so that a subsequent release cannot reuse a block of the previous scene.
 async function openCache(folder, rev) {

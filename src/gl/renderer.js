@@ -25,6 +25,7 @@ export async function createGl(canvas, report) {
   };
 
   return {
+    id: 'webgl2', maxAnisotropy: renderer.capabilities.getMaxAnisotropy(),
     renderer, maximumTexture, stats, name: 'WebGL 2', report, sky: glSky,
     prepare(world) {
       // Three's environment prefilter renders into a half-float target.

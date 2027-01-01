@@ -4,14 +4,14 @@ import { fitHorseSkin } from './horse-skin.js';
 import { prepareStreetWind } from './street-wind.js';
 import { fitReveals } from './window-rebates.js';
 import { repairStreet } from './street-repairs.js';
-import {loadArchitecture,makeFront109} from './architecture109.js';
+import {makeFront109} from './architecture109.js';
 import { fitDukat } from './dukat106.js';
-import {clearOldPlanting,loadGarden,plantGarden} from './garden107.js';
-import {streetMaps108,streetTrees108,parts108,applyCloth108,displays108} from './street108.js';
-import {loadShowcases114,installShowcases114} from './showcases114.js';
-import {equip108,readGear108,horseLod108} from './equipage108.js';
-import { installGround, loadGround } from './ground.js';
-import { fitJoinery,loadFinish } from './joinery.js';
+import {clearOldPlanting,plantGarden} from './garden107.js';
+import {streetTrees108,applyCloth108,displays108} from './street108.js';
+import {installShowcases114} from './showcases114.js';
+import {equip108,horseLod108} from './equipage108.js';
+import { installGround } from './ground.js';
+import { fitJoinery } from './joinery.js';
 import { fitStone } from './masonry.js';
 import {
   AgXToneMapping, AnimationMixer, BasicShadowMap, Box3, Color, DataTexture, DirectionalLight,
@@ -29,13 +29,7 @@ import { actorShadowFilter, installSplitShadows, selectStaticShadowLayer } from 
 import { installSkinCulling } from './skin-culling.js';
 import { approximateCastOptics, castMaterials, limitV092CastSheen } from './cast-light.js';
 import { installDistanceDetail } from './distance-detail.js';
-import { readAsset } from './transfer.js';
-
-export async function readJSON(url) {
-  const response = await fetch(url, { credentials: 'same-origin' });
-  if (!response.ok) throw new Error(`${url} — HTTP ${response.status}`);
-  return response.json();
-}
+import { loadWorldAssets } from './world-assets.js';
 
 function skyTexture(sun, backdrop = false, clearDay = false) {
   const width = 256;
@@ -139,8 +133,8 @@ export class World {
     this.shadowUpdates = { static: 0, dynamic: 0 };
     this.parallel = options.parallel;
     this.probeWorkers = options.probeWorkers;
-    this.gpu = options.gpu;
-    this.renderer = this.gpu.renderer;
+    this.driver = options.driver;
+    this.renderer = this.driver.renderer;
     this.renderer.setPixelRatio(options.dpr);
     this.renderer.toneMapping = AgXToneMapping;
     this.renderer.shadowMap.enabled = true;
@@ -177,59 +171,11 @@ export class World {
       this.ktx2 = new KTX2Loader(this.manager).detectSupport(this.renderer);
       this.loader.setKTX2Loader(this.ktx2);
     }
-    const models = [...new Set([
-      this.profile.model, ...Object.values(this.profile.sections ?? {}).map((section) => section.model), this.profile.cast,
-    ].filter(Boolean))];
-    if (!models.length) throw new Error('В профиле отсутствуют файлы GLB');
-    const loaded = new Map();
-    const loadModels = Promise.all(models.map(async (url) => {
-      const onProgress = (event) => {
-        if (!event.lengthComputable) return;
-        loaded.set(url, event.loaded / event.total);
-        progress([...loaded.values()].reduce((a, b) => a + b, 0) / models.length);
-      };
-      const stream = this.profile.streams?.[url];
-      if (!stream) return this.loader.loadAsync(url,onProgress);
-      const bytes = await readAsset(this.manager.resolveURL(url),stream,onProgress);
-      return this.loader.parseAsync(bytes, url.slice(0,url.lastIndexOf('/')+1));
-    })).then((models) => { mark('models'); return models; });
-    const decor108=this.profile.grounds && this.showGarden107 && metadata.version==='B01_v096';
-    const ride108=decor108&&this.profile.cast&&motion?.tracks.length;
-    const [results, glassTextures, batchesModule,ground,finishTiles,planting,streetMaps,linen,gear,trim,architecture,showcases,teamLevels] = await Promise.all([
-      loadModels,
-      this.parallel && glass && !glass.hide && import('./glass-probes.js').then(async ({ loadGlassTextures }) => {
-        const textures = await loadGlassTextures(this.manager, glass.url, glass.config.probes, this.probeWorkers);
-        mark('reflections');
-        return textures;
-      }),
-      this.parallel && this.useStreetBatches && import('./street-batches.js'),
-      this.profile.grounds && loadGround(this.profile.grounds),
-      this.profile.grounds && loadFinish(this.manager,this.blockShadowTier==='low'),
-      decor108 && loadGarden(this.manager,this.blockShadowTier==='low'),
-      decor108 && streetMaps108(this.manager,this.blockShadowTier==='low',!!ride108),
-      decor108 && parts108(this.loader,'awnings'),
-      ride108 && readGear108(),
-      ride108 && parts108(this.loader,'trim'),
-      decor108 && loadArchitecture(this.loader),
-      decor108 && loadShowcases114(this.loader),
-      ride108 && !lodModule && import('./geometry-lod.js').then(async tools=>{
-        const [definitions,people] = await Promise.all([
-          tools.readGeometryLod({
-            manifest:'./street108/equip-lod.json',binary:'./street108/equip-lod.bin'
-          },metadata.version),
-          this.optimize && this.useSkinCulling && this.useSplitShadows && tools.readGeometryLod({
-            manifest:'./life/people113.json?v=115',binary:'./life/people113.bin?v=115',gzip:true
-          },metadata.version).catch(error=>{
-            // The complete cast is in the GLB. A missing optional index
-            // file should not keep a visitor on the loading screen.
-            console.warn('Прохожие в полной детализации',error.message);
-            return null;
-          })
-        ]);
-        if(people)for(const [id,part] of people.get('cast'))definitions.get('cast').set(id,part);
-        return {tools,definitions};
-      }),
-    ]);
+    const {
+      models, results, glassTextures, batchesModule, ground, finishTiles, planting,
+      streetMaps, linen, gear, trim, architecture, showcases, teamLevels, ride108,
+    } = await loadWorldAssets(this, metadata, motion, glass, lodModule, progress, mark);
+    const streetRoot = results[models.indexOf(this.profile.model)]?.scene;
     mark('assets');
     // Keep the source identities before render batching consumes the meshes.
     // A passport by itself must never pin a marker on a missing facade.
@@ -265,26 +211,26 @@ export class World {
       if(planting)clearOldPlanting(this.model,planting.meta);
     }
     if(ground){
-      this.ground=installGround(results[models.indexOf(this.profile.model)].scene,ground);
+      this.ground=installGround(streetRoot,ground);
       mark('ground');
       let front;
       if(planting&&streetMaps){
         this.street108={...streetTrees108(this.model,planting,streetMaps,finishTiles.dressed),...applyCloth108(this.model,linen,streetMaps)};
-        if(architecture)front=makeFront109(results[models.indexOf(this.profile.model)].scene,architecture,planting);
+        if(architecture)front=makeFront109(streetRoot,architecture,planting);
       }
-      this.joinery=fitJoinery(results[models.indexOf(this.profile.model)].scene,finishTiles);
+      this.joinery=fitJoinery(streetRoot,finishTiles);
       this.joinery.relief=Object.values(finishTiles.relief).map(t=>[t.name,t.image.width,t.image.height]);
-      this.masonry=fitStone(results[models.indexOf(this.profile.model)].scene,finishTiles);
+      this.masonry=fitStone(streetRoot,finishTiles);
       if(planting&&streetMaps){
         this.front109=front?.finish();
         this.street108={...this.street108,
           displays:displays108(this.model,streetMaps)};
-        if(showcases)this.shop114=installShowcases114(results[models.indexOf(this.profile.model)].scene,showcases);
+        if(showcases)this.shop114=installShowcases114(streetRoot,showcases);
       }
       mark('joinery');
     }
     if (this.textureQuality > 1) {
-      const strength = Math.min(this.renderer.capabilities?.getMaxAnisotropy?.() ?? this.renderer.getMaxAnisotropy(), this.textureQuality);
+      const strength = Math.min(this.driver.maxAnisotropy, this.textureQuality);
       for(const field of Object.values(finishTiles?.relief??{}))field.anisotropy=strength;
       this.model.traverse((node) => {
         if (!node.isMesh) return;
@@ -295,7 +241,7 @@ export class World {
         }
       });
     }
-    if(this.optics || this.renderer.isWebGLRenderer)this.openings=locateWindows(results[models.indexOf(this.profile.model)].scene);
+    if(this.optics || this.renderer.isWebGLRenderer)this.openings=locateWindows(streetRoot);
     if (glass?.hide) {
       this.model.traverse((node) => {
         if (node.isMesh && node.material?.name === 'B01.Glass') node.visible = false;
@@ -418,13 +364,12 @@ export class World {
       this.scene.updateMatrixWorld(true);
       this.scene.matrixAutoUpdate = false;
       this.model.matrixAutoUpdate = false;
-      const street = results[models.indexOf(this.profile.model)]?.scene;
       const fixed = (node) => {
         if (node.isSkinnedMesh || node.isBone || this.shadowMovers.has(node) || node.userData.dynamicShadow) return;
         node.matrixAutoUpdate = false;
         for (const child of node.children) fixed(child);
       };
-      if (street) fixed(street);
+      if (streetRoot) fixed(streetRoot);
       if (this.batchShadows && this.streetBatches) this.drawOnly = this.streetBatches.frozenDrawList();
     }
   }
@@ -438,7 +383,7 @@ export class World {
     this.renderer.toneMappingExposure = this.exposureEV === undefined ? (lighting.exposure ?? 1) : 2 ** this.exposureEV;
     const indirect = lighting.indirectBaked === true;
     if (this.cloudCover > 0) {
-      this.sky = this.gpu.sky(this.renderer, this.solar.direction, this.cloudCover);
+      this.sky = this.driver.sky(this.renderer, this.solar.direction, this.cloudCover);
       this.scene.background = null;
       this.scene.add(this.sky.mesh);
     } else this.scene.background = skyTexture(this.solar.direction, true, clearDay);
@@ -478,7 +423,7 @@ export class World {
       for (const light of [this.sun, this.dynamicSun].filter(Boolean)) {
         const moving = light === this.dynamicSun;
         const volume = blockShadowFit(this.solar.direction, this.shadowLimits, moving);
-        const size = blockShadowResolution(this.gpu.maximumTexture, this.blockShadowTier, moving);
+        const size = blockShadowResolution(this.driver.maximumTexture, this.blockShadowTier, moving);
         configureSun(light, volume, size.width, size.height);
         const pixel = Math.max(2*volume.width / size.width, 2*volume.height / size.height);
         const depth = light.shadow.camera.far - light.shadow.camera.near;
@@ -565,7 +510,7 @@ export class World {
   }
 
   warmMaterials() {
-    return this.gpu.warm(this);
+    return this.driver.warm(this);
   }
 
   requestDynamicShadow() {
@@ -608,12 +553,12 @@ export class World {
     }
     this.sky?.update(this.animationTime, this.solar.direction);
     this.summer?.update(this.camera,this.animationTime,this.period,this.solar.direction,this.living);
-    this.gpu.advance?.(this.animationTime);
+    this.driver.advance?.(this.animationTime);
     try{
       this.drawOnly?.(true);
       if(this.tonePass)this.tonePass.render(this.scene,this.camera,this);
       else this.renderer.render(this.scene,this.camera);
-    }catch(error){this.gpu.report('render',error);}
+    }catch(error){this.driver.report('render',error);}
     finally{this.drawOnly?.(false);}
   }
 }
