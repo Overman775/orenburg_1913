@@ -23,6 +23,16 @@ Select the gear to adjust graphics, view and audio, see the controls or enter fu
 
 Start with “Авто” to let the browser choose a graphics preset. The walk uses WebGPU when available and falls back to WebGL 2. If the street fails to load, enable hardware acceleration or [open the WebGL 2 version](https://overman775.github.io/orenburg_1913/?renderer=webgl2).
 
+<a id="merchant"></a>
+
+## The merchant in 3D
+
+<a href="https://overman775.github.io/orenburg_1913/merchant/"><img src="public/merchant/refs/portrait.webp" width="248" alt="Portrait of a fictional Orenburg merchant created in ImageGen"></a>
+
+What might an Orenburg merchant have looked like in 1913? Eight ImageGen studies guided the design of this fictional character, modeled and animated in Blender. Rotate the figure, inspect the suit and compare his face with the original portrait.
+
+[Explore the 3D model and reference images](https://overman775.github.io/orenburg_1913/merchant/)
+
 ## Run locally
 
 With Node.js 24 installed, run these commands in the project directory.

@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Купец в 3D · Оренбург, 1913</title>
+<meta name="description" content="Рассмотрите купца начала XX века в 3D. Восемь эскизов, анимация шага и сравнение пяти уровней детализации.">
+<meta name="theme-color" content="#28363c">
+<link rel="canonical" href="https://overman775.github.io/orenburg_1913/merchant/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="Купец в 3D · Оренбург, 1913">
+<meta property="og:description" content="От восьми эскизов до трёхмерного персонажа. Поверните модель и рассмотрите портрет, крой костюма и походку.">
+<meta property="og:url" content="https://overman775.github.io/orenburg_1913/merchant/">
+<meta property="og:image" content="https://overman775.github.io/orenburg_1913/merchant/refs/portrait.webp">
+<meta property="og:image:alt" content="Референс лица купца, созданный в ImageGen">
+<meta property="og:image:width" content="1254">
+<meta property="og:image:height" content="1254">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="refs/portrait-small.webp" type="image/webp">
+<link rel="modulepreload" href="engine.js">
+<link rel="modulepreload" href="gallery.js">
+<style>
+:root{color-scheme:dark;--paper:#f6efdf;--gold:#e8c68a;--faint:#c0cbcd;--line:#f1e7d330;--ink:#202c32;--gap:clamp(20px,3.35vw,64px);--top:88px;--bot:121px}
+*{box-sizing:border-box}
+body{margin:0;height:100vh;height:100dvh;background:#232c31;color:var(--paper);font:15px/1.45 'Segoe UI',system-ui,sans-serif;overflow:hidden;isolation:isolate}
+body:before{content:"";position:fixed;inset:0;z-index:-2;background:radial-gradient(ellipse 68% 32% at 50% 80%,#80898485,transparent 81%),radial-gradient(ellipse at 50% 34%,#57656b 0%,#3e4a51 43%,#2e383e 72%,#21292e 100%)}
+body[data-layout="both"]:before{background:radial-gradient(ellipse 38% 35% at 25% 78%,#7d858578,transparent 78%),radial-gradient(ellipse 38% 35% at 75% 78%,#7d858578,transparent 78%),radial-gradient(ellipse 58% 79% at 25% 39%,#526065 0%,transparent 89%),radial-gradient(ellipse 58% 79% at 75% 39%,#526065 0%,transparent 89%),#263137}
+[hidden]{display:none!important}
+#stage{position:fixed;inset:var(--top) 0 var(--bot);outline:none;touch-action:none}
+#stage canvas{display:block;width:100%;height:100%;cursor:grab;outline:none;touch-action:none}
+#stage canvas:active{cursor:grabbing}
+body:not(.plate):is([data-view="face"],[data-view="suit"]) canvas{mask-image:linear-gradient(#000 92%,transparent)}
+#stage:focus-visible{outline:2px solid var(--gold);outline-offset:-5px}
+header{position:fixed;inset:28px auto auto var(--gap);pointer-events:none;line-height:1.12}
+.label{display:flex;align-items:center;gap:10px;color:var(--gold);font:600 10px/1.65 'Segoe UI',sans-serif;text-transform:uppercase;letter-spacing:.22em}
+.label:before{content:"";width:24px;height:1px;background:currentColor}
+h1{font:normal clamp(44px,4.2vw,73px)/1.06 Cambria,Georgia,serif;letter-spacing:-.035em;margin:9px 0 7px}
+header p{margin:0;color:var(--faint);font-family:Georgia,Cambria,serif;font-size:15px;font-style:italic}
+nav{position:fixed;top:47%;left:var(--gap);display:flex;gap:5px;align-items:flex-start;flex-direction:column;transform:translateY(-50%)}
+button,a{display:flex;align-items:center;justify-content:center;gap:8px;font:inherit;line-height:1.15;white-space:nowrap;min-height:41px;color:inherit;cursor:pointer;background:none;border:1px solid transparent;border-radius:25px;padding:0 16px;transition:background .15s,color .15s,border-color .15s;text-decoration:none}
+button:hover,a:hover{background:#fff1}
+button:focus-visible,input:focus-visible,a:focus-visible,[role=slider]:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+button[aria-pressed=true]{background:var(--paper);color:#253038}
+button:disabled{opacity:.34;cursor:default}
+svg{display:block;width:18px;height:18px;stroke-width:1.65;stroke:currentColor;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:none}
+nav button{padding-left:6px;color:#dde2e1;font-size:14px;text-shadow:0 1px 8px #19242d}
+nav button[aria-pressed=true]{background:none;color:var(--gold)}
+nav button:before{content:"";display:block;height:6px;width:6px;background:currentColor;opacity:.26;border-radius:100%;margin-right:7px}
+nav button[aria-pressed=true]:before{opacity:1}
+.dock{display:flex;align-items:center;gap:3px;background:#172127da;backdrop-filter:blur(14px);border:1px solid var(--line);padding:6px;border-radius:32px;box-shadow:0 6px 30px #0d181d24}
+#versions{position:fixed;top:26px;left:50%;transform:translateX(-50%)}
+#versions button{font-size:14px;min-height:39px;padding:0 15px}
+.tools{position:fixed;right:var(--gap);top:32px;display:flex;gap:7px;align-items:center}
+.tools button{border-color:var(--line);padding:0 13px;background:#19242b61;font-size:14px;min-height:39px}
+.tools button:hover{background:#ffffff1a}
+.tools button[aria-pressed=true]{background:#50493dbd;border-color:#d4b1749c;color:#ffdda4}
+#divider{position:fixed;top:var(--top);bottom:var(--bot);left:50%;width:1px;background:linear-gradient(transparent,#d8d9d859 14%,#d8d9d859 85%,transparent);pointer-events:none}
+#reveal{position:absolute;inset:0 auto 0 50%;width:38px;transform:translateX(-50%);touch-action:none;cursor:ew-resize;display:grid;place-items:center;z-index:2}
+#reveal:before{position:absolute;content:"";inset:0 auto 0 50%;width:2px;background:linear-gradient(transparent,#eed8b8 7%,#eed8b8 93%,transparent);box-shadow:0 0 14px #12262b77}
+#reveal svg{position:relative;top:27%;color:var(--ink);background:var(--paper);padding:9px;width:40px;height:40px;border-radius:50%;box-shadow:0 3px 14px #1523277a}
+footer{position:fixed;bottom:max(2.7vh,18px);left:50%;transform:translateX(-50%);display:flex;justify-content:center;pointer-events:none}
+.bar{gap:11px;padding:8px 11px;pointer-events:auto}
+.modes{display:flex;gap:3px}
+.div{width:1px;height:21px;background:var(--line)}
+#play{padding:0;width:39px;min-height:39px;color:var(--gold);flex:none}
+#play svg{fill:currentColor;height:16px}
+#scrub:disabled{opacity:.35;cursor:default}
+#frame{font:13px Consolas,monospace;color:var(--faint);white-space:nowrap;font-variant-numeric:tabular-nums;min-width:54px}
+#scrub{width:clamp(120px,15vw,224px);height:4px;accent-color:var(--gold);cursor:pointer}
+#speed{font:600 13px 'Segoe UI',sans-serif;min-height:37px;min-width:53px;padding:0 9px;color:var(--gold)}
+#help,.report{position:fixed;bottom:calc(max(2.7vh,18px) + 9px);color:var(--faint);font-size:12px}
+#help{right:var(--gap);text-align:right;pointer-events:none}
+.report{left:var(--gap);padding:0 9px 0 0;font-size:14px;color:var(--paper);gap:10px}
+.report svg{color:var(--gold);width:17px}
+#loading{position:fixed;top:48%;left:50%;transform:translate(-50%,-50%);text-align:center;max-width:340px;font-size:16px;background:#243239d9;padding:13px 22px;border:1px solid var(--line);border-radius:14px}
+:root{--top:83px;--bot:144px;--player:max(2.4vh,17px)}
+footer{bottom:var(--player)}
+#levels{position:fixed;left:0;right:0;top:calc(100% - var(--bot) + 2px);display:flex;justify-content:space-around;pointer-events:none}
+.level,.choices{display:flex;align-items:center;gap:3px}
+.level{pointer-events:auto;gap:15px;font-size:14px;font-variant-numeric:tabular-nums;justify-content:center}
+.choices{border-radius:28px;border:1px solid var(--line);padding:4px;background:#1d292f9e}
+.choices span{color:#f1d29f;letter-spacing:.09em;font:600 11px 'Segoe UI',sans-serif;margin:0 6px 0 10px}
+.level button{padding:0;width:35px;min-height:35px;background:transparent}
+.level button:hover{background:#ffffff1c}
+.level button[aria-pressed=true]{background:var(--gold);color:#242b2d}
+.level #auto{width:auto;padding:0 14px}
+.level #auto[aria-pressed=true]{background:var(--paper);color:var(--ink)}
+.choices button.live{box-shadow:inset 0 0 0 1px var(--gold);color:var(--gold)}
+.level output{color:#e1e3dc;white-space:nowrap;font-size:13px;min-width:115px}
+.level output b{font-weight:600}
+.level output span{color:#c3cdd0;font-size:12px}
+body:not(.plate):is([data-view="waist"],[data-view="neck"],[data-view="suit"]) canvas{mask-image:linear-gradient(transparent,#000 4%,#000 95%,transparent)}
+body[data-layout="both"]{--bot:186px}
+body[data-layout="both"] nav{top:auto;left:50%;bottom:calc(var(--player) + 63px);height:36px;transform:translateX(-50%);flex-direction:row;justify-content:center;gap:0}
+body[data-layout="both"] nav button{padding:0 14px;min-height:36px}
+body[data-layout="both"] nav button:before{display:none}
+body[data-layout="both"] header p{display:none}
+@media(min-height:1030px){:root{--player:26px;--bot:157px}body[data-layout="both"]{--bot:199px}}
+@media(max-width:1290px){.tools{gap:4px}.tools button{min-height:36px;font-size:13px;padding:0 11px}.label:before{display:none}nav{left:2vw}.label{font-size:10px}h1{font-size:46px}nav button{font-size:13px}}
+@media(max-width:1040px),(max-aspect-ratio:13/10){
+ :root,body[data-layout="both"]{--bot:182px}#help{display:none}
+ nav{top:auto;left:50%;bottom:calc(var(--player) + 63px);height:36px;transform:translateX(-50%);flex-direction:row;justify-content:center;gap:0}
+ nav button,body[data-layout="both"] nav button{padding:0 11px;min-height:36px}nav button:before{display:none}
+ #versions button{padding:0 11px}header p{font-size:14px}.report{font-size:13px}
+ .level{gap:8px}.level output{min-width:106px}.choices button{width:32px;min-height:32px}
+}
+@media(max-width:840px),(max-height:610px){
+ :root,body[data-layout="both"]{--top:112px;--bot:163px;--gap:17px;--player:12px}
+ header{top:12px;left:var(--gap)}h1{font-size:30px;margin:1px 0}header p{display:none}.label{font-size:9px;letter-spacing:.13em}
+ #versions{top:62px;padding:4px;gap:1px}#versions button{font-size:13px;padding:0 13px;min-height:35px}
+ .tools{right:55px;top:17px;gap:5px;flex-direction:row}
+ .tools button{min-height:34px;padding:0 9px;font-size:12px;gap:5px}.tools button svg{width:15px}
+ .report{left:auto;right:13px;top:17px;bottom:auto;min-height:34px;width:34px;border:1px solid var(--line);padding:0;border-radius:50%}.report span{display:none}
+ .bar{padding:7px;gap:4px;justify-content:center}.modes{gap:0}.bar button{font-size:13px;padding:0 12px;min-height:37px}
+ nav,body[data-layout="both"] nav{top:auto;bottom:70px;left:50%;transform:translateX(-50%);flex-direction:row;gap:0;justify-content:center}nav button,body[data-layout="both"] nav button{font-size:13px;padding:0 9px;min-height:35px}nav button:before{display:none}
+ #frame{font-size:12px;margin:0 5px;min-width:auto}#scrub{min-width:45px;max-width:24vw}#play{min-height:35px;width:34px}.div,#help{display:none}
+ .level{gap:8px}.choices{gap:1px}.level output{font-size:12px}
+}
+@media(max-width:720px){
+ :root,body[data-layout="both"]{--bot:180px}
+ .level{flex-direction:column;gap:3px}.level output{text-align:center;font-size:12px}.choices{padding:3px}
+ .tools button svg{display:none}
+}
+@media(max-width:530px){
+ .bar{width:calc(100vw - 22px);padding:6px;gap:1px}.bar button{padding:0 10px}#scrub{flex:1;width:auto}#frame{min-width:16px;font-size:12px}#frame span{display:none}#speed{min-width:41px;padding:0 6px}
+ nav button,body[data-layout="both"] nav button{padding:0 4px;font-size:clamp(10px,2.94vw,13px)}
+ nav,body[data-layout="both"] nav{bottom:64px}
+ .level{font-size:13px}body:not([data-layout=single]) .choices button{width:clamp(26px,7.6vw,32px);min-height:31px}
+ body:not([data-layout=single]) .choices span{display:none}
+ #versions{width:calc(100vw - 24px);justify-content:center}#versions button{font-size:13px;padding:0 6px;flex:1;gap:5px}#versions svg{width:16px}
+}
+@media(max-width:389px){:root{--gap:11px}.label{font-size:8px;letter-spacing:.09em}.tools{gap:3px}.tools button{font-size:11px;padding:0 7px}#versions button{gap:3px}.bar button{padding:0 5px;font-size:12px}}
+@media(max-height:610px) and (min-width:610px){
+ :root,body[data-layout="both"]{--top:52px;--bot:94px;--gap:13px;--player:5px}
+ header{top:7px}.label{font-size:9px}h1{font-size:25px}.tools{top:9px;right:11px;align-items:flex-end}
+ .tools button{font-size:12px;padding:0 8px;min-height:29px}.tools button svg{display:none}
+ #versions{top:6px;padding:4px}#versions button{min-height:29px;font-size:12px;padding:0 9px}
+ nav,body[data-layout="both"] nav{top:48%;left:10px;bottom:auto;transform:translateY(-45%);flex-direction:column;align-items:flex-start;height:auto}
+ nav button,body[data-layout="both"] nav button{font-size:12px;min-height:min(28px,8vh);padding:0 5px}
+ .bar{padding:4px 7px}.bar button{min-height:32px}#play,#speed{min-height:31px}
+ .report{left:13px;bottom:7px;top:auto;right:auto;font-size:12px}
+ .level{flex-direction:row;font-size:12px;gap:6px}.level output{min-width:0}.level output span{display:none}
+ .choices{padding:2px;gap:1px}.choices button{min-height:29px;width:29px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* Reference studies */
+button, a {touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+@media(pointer:coarse){button:active{filter:brightness(1.23)}}
+:root{--tile:clamp(58px,min(5.9vw,9.5vh),100px);--tileGap:clamp(5px,.55vw,10px)}
+#refShelf{position:fixed;right:var(--gap);top:47%;transform:translateY(-50%);width:calc(2 * var(--tile) + var(--tileGap));z-index:3;max-height:calc(100dvh - 220px)}
+.shelfHead{display:flex;align-items:center;justify-content:space-between;gap:5px;margin:0 0 10px}
+.shelfHead h2,#refKicker{margin:0;text-transform:uppercase;letter-spacing:.165em;font:650 11px/1.45 'Segoe UI',sans-serif;color:var(--gold)}
+#foldRefs{width:23px;min-height:23px;padding:0;border-color:#e9e0c936;color:var(--paper)}
+#foldRefs svg{width:15px}
+.refGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--tileGap)}
+button.refTile{padding:0;min-height:0;position:relative;display:block;aspect-ratio:1;width:100%;background:var(--tileColor,#e4e4e4);border:0;box-shadow:inset 0 0 0 1px #fffa,0 2px 6px #17222835;overflow:hidden;border-radius:8px}
+.refTile img{object-fit:contain;display:block;width:100%;height:100%;transition:transform .2s}
+.refTile:hover img{transform:scale(1.07)}
+.refGrid .refTile:after{content:'+';position:absolute;bottom:5px;right:5px;background:#25333bdf;color:white;border-radius:50%;width:20px;height:20px;line-height:19px;opacity:0;transition:opacity .15s}
+.refTile:is(:hover,:focus-visible):after{opacity:1}
+#openRefs{position:fixed;right:var(--gap);top:89px;display:none;gap:7px;color:var(--paper);border-color:var(--line);background:#18252cb8;min-height:37px;font-size:13px;padding:0 12px;z-index:3}
+#openRefs:hover{background:#26373e}
+#openRefs svg,#openRefs b{color:var(--gold)}
+#openRefs b{font-size:12px;font-weight:500;margin-left:2px}
+body[data-layout="both"] #refShelf,body[data-refs="folded"] #refShelf{display:none}
+body[data-layout="both"] #openRefs,body[data-refs="folded"] #openRefs{display:flex}
+button.report{font-size:14px}
+dialog{color:var(--paper);color-scheme:dark}
+dialog::backdrop{background:#0b141ad9;backdrop-filter:blur(16px)}
+#reference{box-sizing:border-box;position:fixed;inset:0;max-width:none;max-height:none;width:100vw;height:100vh;height:100dvh;background:transparent;overflow:hidden;border:none;padding:0;margin:0;outline:none;user-select:none}
+#reference[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:0}
+.lightbar,.lightbottom{padding:20px var(--gap);position:relative}
+.lightbar{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-top:max(16px,env(safe-area-inset-top))}
+.photoTitle h2{margin:4px 0 0;font:normal clamp(23px,2.2vw,36px)/1.2 Cambria,Georgia,serif;letter-spacing:-.02em}
+.zoomtools{display:flex;align-items:center;gap:6px}
+.zoomtools button,#prevRef,#nextRef{padding:0;width:41px;min-height:41px;flex:none;border:1px solid #e6ecf239;background:#18252cbd;color:#fff}
+.zoomtools button:hover,#prevRef:hover,#nextRef:hover{background:#3d4a51}
+.zoomtools #actual{border:none;width:56px;border-radius:9px;font-variant-numeric:tabular-nums;font-size:13px;background:transparent}
+.zoomtools #closeRef{margin-left:18px;color:var(--ink);background:var(--paper);border:none}
+.zoomtools #closeRef:hover{background:#ffdb9f}
+#photoArea{position:relative;overflow:hidden}
+#zoomView{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden;touch-action:none}
+#bigPhoto{display:block;position:absolute;left:50%;top:50%;transform-origin:center;cursor:zoom-in;max-width:none;max-height:none;border-radius:4px;pointer-events:auto;-webkit-user-drag:none;box-shadow:0 4px 36px #0004}
+#zoomView[data-zoom="true"] #bigPhoto{cursor:grab}
+#zoomView[data-zoom="true"]:active #bigPhoto{cursor:grabbing}
+#prevRef,#nextRef{position:absolute;top:50%;transform:translateY(-50%);min-height:48px;width:48px;box-shadow:0 2px 14px #0002}
+#prevRef{left:var(--gap)}#nextRef{right:var(--gap)}#prevRef svg,#nextRef svg{width:22px;height:22px}
+.lightbottom{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:17px 12px max(14px,env(safe-area-inset-bottom))}
+#refStrip{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));width:min(calc(100vw - 32px),min(69vh,640px));gap:clamp(4px,.6vw,10px)}
+#refStrip .refTile{opacity:.6;border-radius:6px}
+#refStrip .refTile:hover{opacity:1}
+#refStrip .refTile[aria-pressed="true"]{opacity:1;outline:2px solid var(--gold);outline-offset:2px}
+.hintline{display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:400;gap:12px;color:var(--faint)}
+#photoIndex{letter-spacing:.055em;color:var(--gold);font-variant-numeric:tabular-nums}
+body:has(dialog[open]) #stage{pointer-events:none}
+#about{background:#25333b;border:1px solid var(--line);border-radius:20px;width:min(92vw,485px);padding:30px;box-shadow:0 12px 60px #0004}
+#about h2{font:normal 38px/1.08 Cambria,Georgia,serif;margin:14px 0 19px}
+#about p{font-size:15px;color:#dee4e2;line-height:1.53}
+#about form{display:flex;justify-content:flex-end;margin-top:20px}
+#about button{background:var(--paper);color:var(--ink)}
+#loading{max-width:min(370px,90vw)}
+#loading small{display:block;margin-top:4px;color:#d2d7d5;font-size:13px;line-height:1.5}
+#loading button{margin:12px auto 0;border-color:var(--line)}
+#loading[data-state=pending]{top:calc(var(--top) + 25px);font-size:13px;padding:8px 17px;pointer-events:none}
+body:not([data-ready=true]) :is(.tools,nav,#versions,#levels,footer){opacity:.52;pointer-events:none}
+@media(max-width:1120px),(max-height:720px){
+ :root{--tile:clamp(49px,min(6vw,8.2vh),70px)}
+ .shelfHead h2{font-size:10px;letter-spacing:.11em}.shelfHead{margin-bottom:7px}
+}
+@media(max-width:905px),(max-height:610px){
+ #refShelf{display:none}#openRefs{display:flex;min-height:34px;font-size:12px;top:79px}
+}
+@media(max-width:840px){
+ #openRefs{top:122px;right:14px;min-height:33px;padding:0 10px;gap:6px}
+ #openRefs b{display:none}#openRefs svg{width:15px}
+ button.report{min-height:34px;padding:0}
+ .lightbar{padding:13px max(13px,env(safe-area-inset-right)) 13px max(13px,env(safe-area-inset-left));gap:8px}
+ #refKicker{font-size:9px;letter-spacing:.09em}
+ .photoTitle h2{font-size:20px}.zoomtools #closeRef{margin-left:5px}
+ .zoomtools button,#prevRef,#nextRef{width:35px;min-height:35px}.zoomtools #actual{width:41px;font-size:11px}.zoomtools{gap:3px}
+ #prevRef{left:9px}#nextRef{right:9px}
+}
+@media(max-width:530px) and (min-height:611px){
+ :root,body[data-layout=both]{--top:146px}
+ #openRefs,body[data-layout="both"] #openRefs,body[data-refs="folded"] #openRefs{top:111px;right:50%;transform:translateX(50%);background:#13202561;min-height:30px;gap:6px}
+ #openRefs b{display:inline}
+ #refKicker{font-size:9px;letter-spacing:.08em}
+ .photoTitle h2{font-size:18px}.zoomtools button{min-height:34px;width:34px}
+ .hintline{font-size:11px}
+}
+@media(max-height:610px) and (min-width:610px){
+ #openRefs{right:11px;top:48px;min-height:30px;padding:0 8px;gap:4px}
+ #openRefs b,#openRefs svg{display:none}
+ .lightbar{padding:8px 12px}#refKicker{display:none}.photoTitle h2{margin:0;font-size:21px}
+ .lightbottom{padding:9px 10px;gap:2px}.hintline{display:none}#refStrip{width:min(68vw,90vh)}
+}
+@media(max-width:609px) and (max-height:610px){
+ #openRefs{top:111px;min-height:30px;font-size:11px}#openRefs b{display:none}
+ .lightbottom{padding:8px 6px}.hintline{display:none}
+}
+@media(prefers-reduced-motion:reduce){.refTile img{transition:none}}
+
+</style>
+</head>
+<body data-layout="single">
+<div id="stage" aria-label="Перетащите, чтобы повернуть фигуру. Колесо меняет масштаб." tabindex="0">
+<div id="reveal" hidden role="slider" aria-orientation="horizontal" aria-label="Граница уровней детализации" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" tabindex="0"><svg viewBox="0 0 24 24"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"/></svg></div>
+</div>
+<div id="divider"></div>
+<header><div class="label">Оренбург &nbsp;·&nbsp; 1913</div><h1>Купец</h1><p>Николаевская улица</p></header>
+<div class="dock" id="versions" role="group" aria-label="Режим сравнения">
+<button id="single" data-layout="single" aria-pressed="true" title="Одна модель с ручным или автоматическим выбором LOD"><svg viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10"/></svg>Один</button>
+<button id="both" data-layout="both" aria-pressed="false" title="Общая камера и фаза шага"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="8" height="16" rx="1.5"/><rect x="14" y="4" width="8" height="16" rx="1.5"/></svg>Рядом</button>
+<button id="wipe" data-layout="wipe" aria-pressed="false" title="Потяните разделитель"><svg viewBox="0 0 24 24"><path d="M12 2v20M8 5H3v14h5M16 5h5v14h-5M8 9l-3 3 3 3M16 9l3 3-3 3"/></svg>Шторка</button>
+</div>
+<nav aria-label="Ракурс">
+<button data-view="body" aria-pressed="true">В рост</button>
+<button data-view="face" aria-pressed="false" title="Крупный план с удержанием линии глаз">Портрет</button>
+<button data-view="suit" aria-pressed="false">Костюм</button>
+<button data-view="neck" aria-pressed="false" title="Воротник и плечевые швы">Плечи</button>
+<button data-view="waist" aria-pressed="false" title="Посадка брюк и гульфик">Пояс</button>
+<button data-view="side" aria-pressed="false">Профиль</button>
+<button data-view="rear" aria-pressed="false">Спина</button>
+</nav>
+<div class="tools" role="group" aria-label="Детали и материал">
+<button id="clay" title="Показать рельеф без текстуры" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M11 6a6 6 0 0 0-5 6"/></svg>Глина</button>
+<button id="wire" title="Показать треугольники" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5v10M12 12l9-5M3 17l9-15 9 15z"/></svg>Сетка</button>
+</div>
+<div id="levels">
+<div class="level" id="left" role="group" aria-label="Основной уровень детализации"><div class="choices"><button id="auto" aria-pressed="false" title="Подбирать уровень по высоте фигуры на экране. Меняйте масштаб колёсиком.">Авто</button><span>LOD</span></div><output id="countLeft"></output></div>
+<div class="level" id="right" role="group" aria-label="Уровень детализации справа" hidden><div class="choices"><span>LOD</span></div><output id="countRight"></output></div>
+</div>
+<button id="aboutButton" class="report" title="О модели" aria-label="О модели" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v.5"/></svg><span>О модели</span></button>
+<dialog id="about" aria-labelledby="aboutTitle">
+<div class="label">Оренбург &nbsp;·&nbsp; 1913</div><h2 id="aboutTitle">Купец</h2>
+<p>Вымышленный житель Оренбурга начала XX века. Восемь эскизов для его портрета и костюма созданы в ImageGen. Сам персонаж и его движения сделаны в Blender на основе базовой сетки MakeHuman (CC0).</p>
+<p>Поверните фигуру мышью или пальцем. Приближайте колёсиком или двумя пальцами. В «Референсах» можно рассмотреть крой костюма и лицо с четырёх сторон.</p>
+<p>LOD — уровень детализации. Нажмите «Рядом» или «Шторка», чтобы сравнить два уровня на одном шаге. «Авто» подбирает сетку по размеру фигуры на экране.</p>
+<form method="dialog"><button>К модели</button></form>
+</dialog>
+<div id="help">Перетащите, чтобы повернуть<br>Колесо меняет масштаб</div>
+<footer>
+<div class="dock bar">
+<div class="modes"><button id="walk" aria-pressed="true">Шаг</button><button id="idle" aria-pressed="false">Покой</button><button id="rest" aria-pressed="false">А-поза</button></div>
+<div class="div"></div>
+<button id="play" aria-label="Пауза"><svg viewBox="0 0 24 24"><path d="M6 3h3v18H6zM15 3h3v18h-3z"/></svg></button>
+<input id="scrub" name="frame" type="range" min="1" max="36" value="1" aria-label="Фаза шага">
+<output id="frame" for="scrub">01<span> / 36</span></output>
+<button id="speed" title="Сменить скорость воспроизведения" aria-label="Скорость воспроизведения">1×</button>
+</div>
+</footer>
+<aside id="refShelf" aria-label="Референсы">
+ <div class="shelfHead"><h2>Референсы</h2><button id="foldRefs" title="Свернуть референсы" aria-label="Свернуть референсы"><svg viewBox="0 0 24 24"><path d="M7 12h10"/></svg></button></div>
+ <div id="refGrid" class="refGrid"></div>
+</aside>
+<button id="openRefs" title="Показать референсы" aria-label="Референсы" aria-haspopup="dialog">
+ <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="9.5" r="1.55"/><path d="m3 17 5-4 3 2 4-4 6 6"/></svg><span>Референсы</span><b>8</b>
+</button>
+<dialog id="reference" aria-labelledby="refTitle">
+ <div class="lightbar">
+   <div class="photoTitle"><div id="refKicker">Референсы · ImageGen</div><h2 id="refTitle">Фигура спереди</h2></div>
+   <div class="zoomtools">
+    <button id="less" title="Уменьшить" aria-label="Уменьшить"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+    <button id="actual" title="Вернуть исходный масштаб" aria-label="Вписать изображение">100%</button>
+    <button id="more" title="Увеличить" aria-label="Увеличить"><svg viewBox="0 0 24 24"><path d="M5 12h14m-7-7v14"/></svg></button>
+    <button id="closeRef" autofocus aria-label="Закрыть" title="Закрыть (Esc)"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+   </div>
+ </div>
+ <div id="photoArea">
+  <div id="zoomView"><img alt="" draggable="false" id="bigPhoto"></div>
+  <button id="prevRef" aria-label="Предыдущий референс" title="Предыдущий (←)"><svg viewBox="0 0 24 24"><path d="m14 5-7 7 7 7"/></svg></button>
+  <button id="nextRef" aria-label="Следующий референс" title="Следующий (→)"><svg viewBox="0 0 24 24"><path d="m10 5 7 7-7 7"/></svg></button>
+ </div>
+ <div class="lightbottom">
+  <div id="refStrip" aria-label="Выбрать ракурс"></div>
+  <div class="hintline"><output aria-live="polite" id="photoIndex"></output><span>Изображения созданы в ImageGen</span></div>
+ </div>
+</dialog>
+<script type="application/json" id="references">[{"id":"front","label":"Спереди","width":1024,"height":1536,"edge":"#dcdddc","thumb":"refs/front-small.webp","src":"refs/front.webp"},{"id":"back","label":"Со спины","width":1024,"height":1536,"edge":"#dededd","thumb":"refs/back-small.webp","src":"refs/back.webp"},{"id":"left","label":"Левый профиль","width":1024,"height":1536,"edge":"#d4d4d4","thumb":"refs/left-small.webp","src":"refs/left.webp"},{"id":"right","label":"Правый профиль","width":1024,"height":1536,"edge":"#dadbdc","thumb":"refs/right-small.webp","src":"refs/right.webp"},{"id":"portrait","label":"Портрет","width":1254,"height":1254,"edge":"#dadadc","thumb":"refs/portrait-small.webp","src":"refs/portrait.webp"},{"id":"nape","label":"Затылок","width":1254,"height":1254,"edge":"#cdcece","thumb":"refs/nape-small.webp","src":"refs/nape.webp"},{"id":"portrait-left","label":"Лицо в профиль слева","width":1254,"height":1254,"edge":"#d7d8dd","thumb":"refs/portrait-left-small.webp","src":"refs/portrait-left.webp"},{"id":"portrait-right","label":"Лицо в профиль справа","width":1254,"height":1254,"edge":"#d0d1d3","thumb":"refs/portrait-right-small.webp","src":"refs/portrait-right.webp"}]</script>
+
+<div id="loading" role="status">Загружаю купца…</div>
+<script type="application/json" id="metrics">[{"level":0,"triangles":143974,"file":"models/merchant-lod0.glb","bytes":12986732},{"level":1,"triangles":46029,"file":"models/merchant-lod1.glb","bytes":6148100},{"level":2,"triangles":18112,"file":"models/merchant-lod2.glb","bytes":2525420},{"level":3,"triangles":6368,"file":"models/merchant-lod3.glb","bytes":1212920},{"level":4,"triangles":1988,"file":"models/merchant-lod4.glb","bytes":344816}]</script>
+<noscript>Для просмотра модели включите JavaScript и WebGL 2.</noscript>
+<script type="module" src="viewer.js"></script>
+</body>
+</html>
