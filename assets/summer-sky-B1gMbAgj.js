@@ -1,0 +1,1 @@
+import{Gn as e,Yn as t,gt as n,w as r}from"./three-bXVVCzvA.js";function i(){let i=new Uint8Array(64**3),a=19130812;for(let e=0;e<i.length;e++)a^=a<<13,a^=a>>>17,a^=a<<5,i[e]=a>>>24;let o=new r(i,64,64,64);return o.format=e,o.minFilter=o.magFilter=n,o.wrapR=o.wrapS=o.wrapT=t,o.needsUpdate=!0,o}export{i as t};
